@@ -47,6 +47,22 @@ in
       default = true;
     };
 
+    machineId = {
+      enable = lib.mkEnableOption "synthetic /etc/machine-id" // {
+        default = true;
+      };
+      salt = lib.mkOption {
+        type = lib.types.str;
+        default = "";
+        description = "Salt (e.g. hostName) mixed into the synthetic /etc/machine-id hash";
+      };
+    };
+
+    desktopEntry = lib.mkOption {
+      type = lib.types.attrsOf lib.types.anything;
+      description = "Arguments passed to makeDesktopItem for the sandboxed application";
+    };
+
     desktopIntegration = {
       notifications = lib.mkEnableOption "native desktop notifications";
       tray = lib.mkEnableOption "StatusNotifier tray integration";
@@ -210,6 +226,20 @@ in
         ] (name: sloth.envOr name "");
       };
     }
+
+    (lib.mkIf config.machineId.enable {
+      # libdbus/WebKit require /etc/machine-id; derive a stable per-host, per-app synthetic ID.
+      bubblewrap.bind.ro = [
+        [
+          (toString (
+            pkgs.writeText "nixpak-machine-id-${appId}" "${
+              builtins.substring 0 32 (builtins.hashString "sha256" "${config.machineId.salt}:${appId}")
+            }\n"
+          ))
+          "/etc/machine-id"
+        ]
+      ];
+    })
 
     (lib.mkIf config.network.enable {
       etc.sslCertificates.enable = true;
