@@ -53,6 +53,7 @@
     ];
     users.${config.custom.mainUser}.directories = [
       ".codex"
+      ".gemini"
       ".pi/agent"
       ".config/git"
       ".config/gh"
