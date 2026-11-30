@@ -2,6 +2,7 @@ SHELL := bash
 .SHELLFLAGS := -eu -o pipefail -c
 
 ROOTDIR := $(patsubst %/,%,$(dir $(abspath $(lastword $(MAKEFILE_LIST)))))
+UNAME := $(shell uname -s)
 
 ifneq ($(filter $(firstword $(MAKECMDGOALS)), buildpkg rebuild),)
     RUNARGS := $(wordlist 2, $(words $(MAKECMDGOALS)), $(MAKECMDGOALS))
@@ -38,7 +39,11 @@ nvcheck: ## Run nvchecker for custom packages
 
 rebuild: ## Rebuild current host
 	@echo -e "\033[32mRebuilding current system...\033[0m"
+ifeq ($(UNAME),Darwin)
+	sudo darwin-rebuild --flake $(ROOTDIR) switch
+else
 	sudo nixos-rebuild $(if $(RUNARGS),$(RUNARGS),switch) --flake $(ROOTDIR)
+endif
 
 runiso: ## Run the built iso image
 	@echo -e "\033[32mRunning the iso image...\033[0m"
