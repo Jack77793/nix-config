@@ -1,4 +1,5 @@
 {
+  pkgs,
   ...
 }:
 
@@ -27,12 +28,25 @@ in
   custom = {
     profile = "headless";
 
+    development.uv.enable = true;
     security.agenix.enable = true;
 
     stateVersion = "26.11";
   };
 
   boot.lanzaboote.enable = true;
+
+  fonts = {
+    fontDir.enable = true;
+    packages = with pkgs; [
+      noto-fonts-lgc-plus
+      noto-fonts-cjk-sans-static
+    ];
+    fontconfig.defaultFonts.sansSerif = [
+      "Noto Sans CJK SC"
+      "Noto Sans"
+    ];
+  };
 
   networking = {
     hostName = "Akitsushima";
