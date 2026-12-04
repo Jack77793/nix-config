@@ -12,14 +12,22 @@
     ./agents
   ];
 
-  options.custom.development.enable = lib.mkEnableOption "extended development tools";
+  options.custom.development = {
+    enable = lib.mkEnableOption "extended development tools";
+    uv.enable = lib.mkEnableOption "uv Python package manager" // {
+      default = config.custom.development.enable;
+    };
+  };
 
   config = lib.mkMerge [
     {
       home-manager.users.${config.custom.mainUser} =
         { config, osConfig, ... }:
         {
-          imports = [ ./git.nix ] ++ lib.optional osConfig.custom.development.enable ./uv.nix;
+          imports = [
+            ./git.nix
+            ./uv.nix
+          ];
           home =
             lib.mkIf (osConfig.custom.development.enable && (osConfig.custom.profile or null) == "sandbox")
               {

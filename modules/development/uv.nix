@@ -1,4 +1,10 @@
 {
+  lib,
+  osConfig,
+  ...
+}:
+
+lib.mkIf osConfig.custom.development.uv.enable {
   programs.uv = {
     enable = true;
     settings = {
