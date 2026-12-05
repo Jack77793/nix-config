@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   nixpak,
   ...
 }:
@@ -16,24 +17,25 @@ lib.mkIf config.custom.desktop.enable {
         };
 
         wrap =
-          name: module:
+          package: module:
           let
             wrapped = mkNixPak {
               config = {
+                _module.args.osConfig = config;
                 imports = [
                   ./common.nix
                   module
                 ];
-                app.package = prev.${name};
+                app.package = package;
                 machineId.salt = config.networking.hostName;
               };
             };
-            inherit (wrapped.config) desktopEntry script;
+            inherit (wrapped.config) desktopEntry finalScript;
             inherit (wrapped.config.flatpak) appId;
             app = wrapped.config.app.package;
-            exe = lib.getExe script;
+            exe = lib.getExe finalScript;
 
-            assets = prev.runCommandLocal "${name}-desktop-assets" { } ''
+            assets = prev.runCommandLocal "${app.pname or app.name}-desktop-assets" { } ''
               mkdir -p "$out/share"
               for dir in icons pixmaps metainfo; do
                 if [ -e "${app}/share/$dir" ]; then
@@ -57,19 +59,25 @@ lib.mkIf config.custom.desktop.enable {
             );
           in
           prev.buildEnv {
-            inherit (script) name meta passthru;
+            inherit (finalScript) name meta passthru;
             paths = [
-              script
+              finalScript
               assets
               desktopItem
             ];
           };
       in
       {
-        qq = wrap "qq" ./qq.nix;
-        telegram-desktop = wrap "telegram-desktop" ./telegram-desktop.nix;
-        wechat = wrap "wechat" ./wechat.nix;
+        chromium-sandboxed = lib.makeOverridable (
+          args: wrap (prev.chromium.override args) ./chromium.nix
+        ) { };
+        qq = wrap prev.qq ./qq.nix;
+        telegram-desktop = wrap prev.telegram-desktop ./telegram-desktop.nix;
+        wechat = wrap prev.wechat ./wechat.nix;
       }
     )
   ];
+
+  # Sandbox Chromium via Home Manager so pkgs.chromium stays unwrapped for headless tools (e.g. MCP).
+  home-manager.users.${config.custom.mainUser}.programs.chromium.package = pkgs.chromium-sandboxed;
 }

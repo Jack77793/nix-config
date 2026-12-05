@@ -63,6 +63,19 @@ in
       description = "Arguments passed to makeDesktopItem for the sandboxed application";
     };
 
+    preExec = lib.mkOption {
+      type = lib.types.lines;
+      default = "";
+      description = "Host-side shell snippet executed before entering the sandbox";
+    };
+
+    finalScript = lib.mkOption {
+      type = lib.types.package;
+      readOnly = true;
+      internal = true;
+      description = "Final launcher script, wrapped with preExec when configured";
+    };
+
     desktopIntegration = {
       notifications = lib.mkEnableOption "native desktop notifications";
       tray = lib.mkEnableOption "StatusNotifier tray integration";
@@ -79,6 +92,25 @@ in
 
   config = lib.mkMerge [
     {
+      finalScript =
+        if config.preExec == "" then
+          config.script
+        else
+          pkgs.writeTextFile {
+            name = "${config.script.name}-launcher";
+            executable = true;
+            destination = "/bin/${config.script.meta.mainProgram}";
+            text = ''
+              #!${pkgs.runtimeShell}
+              ${config.preExec}
+              exec ${lib.getExe config.script} "$@"
+            '';
+            inherit (config.script) meta;
+            derivationArgs = {
+              inherit (config.script) passthru;
+            };
+          };
+
       gpu = {
         enable = lib.mkDefault true;
         provider = "nixos";
