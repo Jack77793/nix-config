@@ -88,6 +88,9 @@ lib.mkIf config.custom.desktop.enable {
               [ package32 ] ++ extraPackages32;
         }) ./steam.nix;
         telegram-desktop = wrap prev.telegram-desktop ./telegram-desktop.nix;
+        thunderbird = lib.makeOverridable (
+          args: wrap (prev.thunderbird.override args) ./thunderbird.nix
+        ) { };
         wechat = wrap prev.wechat ./wechat.nix;
       }
     )
