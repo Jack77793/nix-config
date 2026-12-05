@@ -34,6 +34,7 @@
             gnome-sudoku
             mindustry-wayland
             osu-lazer-bin
+            steam
           ];
 
           programs = {
@@ -60,16 +61,7 @@
           };
         };
 
-        programs = {
-          gamescope.enable = true;
-
-          steam = {
-            enable = true;
-            extest.enable = true;
-            fontPackages = with pkgs; [ sarasa-gothic ];
-            protontricks.enable = true;
-          };
-        };
+        programs.gamescope.enable = true;
       }
     ))
   ];

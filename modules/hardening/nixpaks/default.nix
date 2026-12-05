@@ -72,6 +72,21 @@ lib.mkIf config.custom.desktop.enable {
           args: wrap (prev.chromium.override args) ./chromium.nix
         ) { };
         qq = wrap prev.qq ./qq.nix;
+        steam = wrap (prev.steam.override {
+          extraPkgs =
+            p: with p; [
+              gamescope
+              mangohud
+              sarasa-gothic
+            ];
+          extraLibraries =
+            p:
+            with config.hardware.graphics;
+            if p.stdenv.hostPlatform.is64bit then
+              [ package ] ++ extraPackages
+            else
+              [ package32 ] ++ extraPackages32;
+        }) ./steam.nix;
         telegram-desktop = wrap prev.telegram-desktop ./telegram-desktop.nix;
         wechat = wrap prev.wechat ./wechat.nix;
       }
