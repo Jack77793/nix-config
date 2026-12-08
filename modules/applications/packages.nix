@@ -37,6 +37,7 @@ lib.mkMerge [
           vorbis-tools
         ]
         ++ lib.optionals (_class == "darwin") [
+          coreutils
           git
           macmon
           nodejs
@@ -90,6 +91,8 @@ lib.mkMerge [
       enableZshIntegration = true;
       onActivation.cleanup = "zap";
       casks = [
+        "adobe-acrobat-reader"
+        "antigravity"
         "audacity"
         "caffeine"
         "calibre"
@@ -113,13 +116,15 @@ lib.mkMerge [
         "neovide-app"
         "netnewswire"
         "obs"
+        "onedrive"
         "openinterminal-lite"
+        "pearcleaner"
         "petrichor"
         "prismlauncher"
-        "puremac"
         "sfm"
         "squirrel-app"
-        "telegram-desktop"
+        "steam"
+        "telegram"
         "thunderbird"
         "utm"
         "zotero"
