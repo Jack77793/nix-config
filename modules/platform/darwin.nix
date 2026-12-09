@@ -5,6 +5,7 @@ lib.mkIf config.custom.hostDefaults.enable {
     computerName = "${config.networking.hostName}";
     localHostName = "${config.networking.hostName}";
     applicationFirewall = {
+      enable = true;
       enableStealthMode = true;
       allowSigned = true;
     };

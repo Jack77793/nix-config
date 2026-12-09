@@ -5,7 +5,7 @@
 }:
 
 let
-  exe = lib.getExe config.script;
+  exe = lib.getExe config.finalScript;
   inherit (config.flatpak) appId;
 in
 {

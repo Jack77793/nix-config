@@ -78,7 +78,7 @@ lib.mkMerge [
     home-manager.users.${config.custom.mainUser} = {
       xdg = {
         enable = true;
-        userDirs = lib.mkIf config.custom.hostDefaults.enable {
+        userDirs = lib.mkIf config.custom.desktop.enable {
           enable = true;
           createDirectories = true;
           setSessionVariables = true;

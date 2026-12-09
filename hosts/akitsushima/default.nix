@@ -28,6 +28,7 @@ in
   custom = {
     profile = "headless";
 
+    development.python.enable = true;
     development.uv.enable = true;
     security.agenix.enable = true;
 

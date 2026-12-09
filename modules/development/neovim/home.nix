@@ -6,8 +6,6 @@
 }:
 
 {
-  imports = [ ../python.nix ];
-
   config = {
     custom.development.python.extraPackages =
       ps:

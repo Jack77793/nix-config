@@ -14,6 +14,9 @@
 
   options.custom.development = {
     enable = lib.mkEnableOption "extended development tools";
+    python.enable = lib.mkEnableOption "shared Python environment" // {
+      default = config.custom.development.enable;
+    };
     uv.enable = lib.mkEnableOption "uv Python package manager" // {
       default = config.custom.development.enable;
     };
@@ -26,6 +29,7 @@
         {
           imports = [
             ./git.nix
+            ./python.nix
             ./uv.nix
           ];
           home =

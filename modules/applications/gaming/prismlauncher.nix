@@ -23,6 +23,7 @@ in
         CloseAfterLaunch = false;
         ConsoleFont = "sans-serif";
         ConsoleFontSize = 13;
+        EnableFeralGamemode = false;
         IconTheme = "flat";
         IgnoreJavaWizard = true;
         Language = "zh";
@@ -32,14 +33,12 @@ in
     }
     (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
       package = pkgs.prismlauncher.override {
-        additionalPrograms = [ pkgs.glfw ];
         jdks = with pkgs; [
           zulu17
           zulu21
         ];
       };
       settings = {
-        EnableFeralGamemode = true;
         EnableMangoHud = true;
         JvmArgs = "-Djava.io.tmpdir=${prismRuntimeDirectory}";
         PreLaunchCommand = "mkdir -p ${prismRuntimeDirectory}";
@@ -49,7 +48,6 @@ in
     })
     (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       settings = {
-        EnableFeralGamemode = false;
         EnableMangoHud = false;
         JavaPath = "${pkgs.zulu}/bin/java";
         UseNativeGLFW = false;
