@@ -1,19 +1,15 @@
-{ config, lib, ... }:
-
-lib.mkIf config.custom.desktop.enable {
-  home-manager.users.${config.custom.mainUser} = {
-    programs.keepassxc = {
-      enable = true;
-      settings = {
-        Browser.Enabled = true;
-        GUI = {
-          ApplicationTheme = "classic";
-          Language = "zh_CN";
-          MinimizeOnClose = true;
-          MinimizeToTray = false;
-          ShowTrayIcon = true;
-          TrayIconAppearance = "monochrome-light";
-        };
+{
+  programs.keepassxc = {
+    enable = true;
+    settings = {
+      Browser.Enabled = true;
+      GUI = {
+        ApplicationTheme = "classic";
+        Language = "zh_CN";
+        MinimizeOnClose = true;
+        MinimizeToTray = false;
+        ShowTrayIcon = true;
+        TrayIconAppearance = "monochrome-light";
       };
     };
   };

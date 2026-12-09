@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   myVars,
-  osConfig,
   ...
 }:
 
@@ -11,9 +11,9 @@
     lfs.enable = true;
     signing = lib.mkMerge [
       {
-        signByDefault = (osConfig.custom.profile or null) != "sandbox";
+        signByDefault = config.programs.gpg.enable;
       }
-      (lib.mkIf ((osConfig.custom.profile or null) != "sandbox") {
+      (lib.mkIf config.programs.gpg.enable {
         format = "openpgp";
         key = "CAE07E085EB3F663";
       })

@@ -23,7 +23,8 @@
       _module.args.myVars = import ./vars.nix;
     }
     (lib.optionalAttrs (_class == "darwin") {
-      custom.mainUser = lib.mkDefault config.system.primaryUser;
+      system.primaryUser = lib.mkDefault config.custom.mainUser;
+      users.users.${config.custom.mainUser}.home = lib.mkDefault "/Users/${config.custom.mainUser}";
     })
     (lib.optionalAttrs (_class == "nixos") {
       users = lib.mkIf config.custom.defaultUser.enable {

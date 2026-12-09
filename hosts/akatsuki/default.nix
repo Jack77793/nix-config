@@ -1,5 +1,3 @@
-{ config, ... }:
-
 {
   custom = {
     mainUser = "jack77793";
@@ -11,9 +9,6 @@
   networking.hostName = "Akatsuki";
 
   nixpkgs.hostPlatform = "aarch64-darwin";
-
-  system.primaryUser = config.custom.mainUser;
-  users.users.${config.custom.mainUser}.home = "/Users/${config.custom.mainUser}";
 
   system.stateVersion = 7;
 }

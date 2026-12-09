@@ -1,5 +1,9 @@
 {
-  imports = [ ./aria2.nix ];
+  imports = [
+    ./aria2.nix
+    ./browser.nix
+    ./mail.nix
+  ];
 
   programs = {
     rclone.enable = true;

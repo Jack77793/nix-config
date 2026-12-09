@@ -1,6 +1,6 @@
-{ lib, ... }:
+{ lib, pkgs, ... }:
 
-{
+lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
   services.mpd = {
     enable = true;
     extraConfig = lib.mkMerge [

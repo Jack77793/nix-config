@@ -2,8 +2,10 @@
 
 {
   imports = [
-    ./mpv.nix
     ./cava.nix
+    ./mpd.nix
+    ./mpv.nix
+    ./ncmpcpp.nix
   ];
 
   home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.soundfont-fluid ];

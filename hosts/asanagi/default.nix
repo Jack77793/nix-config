@@ -1,5 +1,6 @@
 {
   config,
+  pkgs,
   ...
 }:
 
@@ -32,9 +33,13 @@
 
   virtualisation.podman.enable = true;
 
-  home-manager.users.${config.custom.mainUser}.dconf.settings."org/gnome/mutter".experimental-features =
-    [
+  home-manager.users.${config.custom.mainUser} = {
+    home.packages = with pkgs; [
+      nvtopPackages.intel
+    ];
+    dconf.settings."org/gnome/mutter".experimental-features = [
       "scale-monitor-framebuffer"
       "xwayland-native-scaling"
     ];
+  };
 }
