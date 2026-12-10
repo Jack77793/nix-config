@@ -44,7 +44,7 @@
 
   nix.nixPath = [ "nixpkgs=${pkgs.path}" ];
 
-  environment.persistence."/nix/persist" = {
+  preservation.preserveAt."/nix/persist" = {
     directories = [
       {
         directory = "/etc/NetworkManager/system-connections";

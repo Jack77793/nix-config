@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   ...
 }:
@@ -97,9 +98,14 @@ in
     android2 = mkRedroid "android2" 5556;
   };
 
-  environment.persistence."/nix/persist".directories = [
+  preservation.preserveAt."/nix/persist".directories = [
     "/var/lib/containers"
     "/var/lib/redroid"
-    "/var/lib/alas"
+    {
+      directory = "/var/lib/alas";
+      user = config.custom.mainUser;
+      group = "users";
+      mode = "0755";
+    }
   ];
 }

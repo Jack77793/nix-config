@@ -2,23 +2,46 @@
 
 lib.mkMerge [
   {
-    environment.persistence."/nix/persist" = {
+    preservation = {
       enable = lib.mkDefault true;
-      hideMounts = lib.mkDefault true;
-      directories = [
-        "/etc/nixos"
-        "/var/log"
-        "/var/lib/systemd/coredump"
-        "/var/lib/nixos"
-      ];
-      files = [
-        "/etc/machine-id"
-        "/etc/ssh/ssh_host_rsa_key"
-        "/etc/ssh/ssh_host_rsa_key.pub"
-        "/etc/ssh/ssh_host_ed25519_key"
-        "/etc/ssh/ssh_host_ed25519_key.pub"
-      ];
+      preserveAt."/nix/persist" = {
+        commonMountOptions = [ "x-gvfs-hide" ];
+        directories = [
+          "/var/log"
+          "/var/lib/systemd/coredump"
+          "/var/lib/nixos"
+        ];
+        files = [
+          {
+            file = "/etc/machine-id";
+            inInitrd = true;
+            how = "symlink";
+          }
+          {
+            file = "/etc/ssh/ssh_host_rsa_key";
+            how = "symlink";
+            configureParent = true;
+          }
+          {
+            file = "/etc/ssh/ssh_host_rsa_key.pub";
+            how = "symlink";
+            configureParent = true;
+          }
+          {
+            file = "/etc/ssh/ssh_host_ed25519_key";
+            how = "symlink";
+            configureParent = true;
+          }
+          {
+            file = "/etc/ssh/ssh_host_ed25519_key.pub";
+            how = "symlink";
+            configureParent = true;
+          }
+        ];
+      };
     };
+
+    systemd.suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];
   }
   (lib.mkIf config.custom.hostDefaults.enable {
     services = {
@@ -44,8 +67,11 @@ lib.mkMerge [
       smartd.enable = true;
     };
 
-    environment.persistence."/nix/persist".directories = [
-      "/var/lib/AccountsService"
+    preservation.preserveAt."/nix/persist".directories = [
+      {
+        directory = "/var/lib/AccountsService";
+        mode = "0775";
+      }
     ];
   })
 ]

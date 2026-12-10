@@ -20,19 +20,25 @@
       };
     })
 
-    (lib.mkIf config.services.sing-box.enable {
-      systemd.services.sing-box.environment = {
-        RUNTIME_DIRECTORY = "/etc/sing-box";
-      };
+    (lib.mkIf config.services.sing-box.enable (
+      let
+        singBoxService = config.systemd.services.sing-box.serviceConfig;
+      in
+      {
+        systemd.services.sing-box.environment = {
+          RUNTIME_DIRECTORY = "/etc/sing-box";
+        };
 
-      environment.persistence."/nix/persist".directories = [
-        {
-          directory = "/var/lib/sing-box";
-          user = "sing-box";
-          mode = "0700";
-        }
-      ];
-    })
+        preservation.preserveAt."/nix/persist".directories = [
+          {
+            directory = "/var/lib/${singBoxService.StateDirectory}";
+            user = singBoxService.User;
+            group = singBoxService.Group;
+            mode = singBoxService.StateDirectoryMode;
+          }
+        ];
+      }
+    ))
 
     (lib.mkIf config.services.dae.enable {
       services.dae = {

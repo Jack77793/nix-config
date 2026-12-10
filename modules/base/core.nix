@@ -3,7 +3,7 @@
   lib,
   _class,
   agenix,
-  impermanence,
+  preservation,
   lanzaboote,
   ...
 }:
@@ -11,7 +11,7 @@
 {
   imports = lib.optionals (_class == "nixos") [
     agenix.nixosModules.default
-    impermanence.nixosModules.impermanence
+    preservation.nixosModules.preservation
     lanzaboote.nixosModules.lanzaboote
   ];
 

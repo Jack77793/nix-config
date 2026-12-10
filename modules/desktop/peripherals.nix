@@ -16,7 +16,7 @@ lib.mkIf config.custom.desktop.enable {
 
   hardware.bluetooth.enable = true;
 
-  environment.persistence."/nix/persist".directories = [
+  preservation.preserveAt."/nix/persist".directories = [
     {
       directory = "/var/lib/bluetooth";
       mode = "0700";

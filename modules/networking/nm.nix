@@ -22,7 +22,7 @@ lib.mkIf (config.custom.hostDefaults.enable && config.custom.networking.manager 
     };
   };
 
-  environment.persistence."/nix/persist".directories = [
+  preservation.preserveAt."/nix/persist".directories = [
     {
       directory = "/var/lib/iwd";
       mode = "0700";

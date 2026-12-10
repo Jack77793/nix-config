@@ -3,7 +3,7 @@
 ## Environment
 
 - OS: Declarative **NixOS** (non-FHS, immutable `/nix/store`, `nix-command` and `flakes` enabled, legacy channels disabled).
-- Filesystem: Root `/` may be an ephemeral `tmpfs` (`impermanence`); keep persistent work inside the approved workspace and avoid filling `/` or `/tmp` with large files.
+- Filesystem: Root `/` may be an ephemeral `tmpfs` (`preservation`); keep persistent work inside the approved workspace and avoid filling `/` or `/tmp` with large files.
 - Shell & runtime: Standard POSIX/bash/zsh environment. Unpatched dynamically-linked prebuilt binaries typically do not run directly on NixOS.
 
 ## Nix & Tooling

@@ -114,7 +114,7 @@
       };
     };
 
-    environment.persistence."/nix/persist".directories = [
+    preservation.preserveAt."/nix/persist".directories = [
       "/var/lib/smartdns"
     ];
   };

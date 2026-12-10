@@ -53,7 +53,7 @@
             };
           };
 
-          environment.persistence."/nix/persist".directories = [
+          preservation.preserveAt."/nix/persist".directories = [
             {
               directory = "/var/lib/sbctl";
               mode = "0700";

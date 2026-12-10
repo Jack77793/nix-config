@@ -36,8 +36,15 @@ lib.mkIf config.custom.hostDefaults.enable {
     "vm.page-cluster" = lib.mkDefault 0;
   };
 
-  environment.persistence."/nix/persist".directories = [
-    "/var/lib/fwupd"
+  preservation.preserveAt."/nix/persist".directories = [
+    # Keep user and group explicit. The NixOS fwupd module does not set them in
+    # serviceConfig. The upstream unit file sets them inside the package.
+    {
+      directory = "/var/lib/fwupd";
+      user = "fwupd-refresh";
+      group = "fwupd-refresh";
+      mode = "0755";
+    }
     "/var/lib/upower"
   ];
 }

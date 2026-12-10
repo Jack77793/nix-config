@@ -10,8 +10,11 @@
       "TS_DEBUG_FIREWALL_MODE=nftables"
     ];
 
-    environment.persistence."/nix/persist".directories = [
-      "/var/lib/tailscale"
+    preservation.preserveAt."/nix/persist".directories = [
+      {
+        directory = "/var/lib/tailscale";
+        mode = "0700";
+      }
     ];
   };
 }

@@ -7,13 +7,12 @@
 }:
 
 lib.mkIf config.custom.hostDefaults.enable {
-  environment = {
-    persistence."/nix/persist".directories = [
-      "/var/lib/plocate"
-    ];
-    shellAliases = {
-      locate = "locate --database /var/lib/plocate/plocate.db";
-    };
+  preservation.preserveAt."/nix/persist".directories = [
+    "/var/lib/plocate"
+  ];
+
+  environment.shellAliases = {
+    locate = "locate --database /var/lib/plocate/plocate.db";
   };
 
   services.locate = {
