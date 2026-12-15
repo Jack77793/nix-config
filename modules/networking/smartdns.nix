@@ -6,6 +6,18 @@
 }:
 
 let
+  geositeDir = "/var/lib/smartdns";
+  geositeBaseUrl = "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release";
+  geositeLists = {
+    "china.list" = [
+      "${geositeBaseUrl}/direct-list.txt"
+      "${geositeBaseUrl}/china-list.txt"
+    ];
+    "ads.list" = [
+      "${geositeBaseUrl}/reject-list.txt"
+    ];
+  };
+
   mkGroupServers =
     groups:
     lib.concatLists (
@@ -17,7 +29,7 @@ lib.mkIf config.services.smartdns.enable {
     settings = {
       bind = "[::]:53";
       cache-checkpoint-time = 43200;
-      cache-file = "/var/lib/smartdns/cache";
+      cache-file = "${geositeDir}/cache";
       cache-persist = true;
       cache-size = 65536;
       dualstack-ip-selection = true;
@@ -67,8 +79,8 @@ lib.mkIf config.services.smartdns.enable {
         "h3://dns.alidns.com/dns-query -group cn -exclude-default-group"
       ];
       domain-set = [
-        "-name cn -file /var/lib/smartdns/china.list"
-        "-name ad -file /var/lib/smartdns/ads.list"
+        "-name cn -file ${geositeDir}/china.list"
+        "-name ad -file ${geositeDir}/ads.list"
       ];
       address = [
         "/domain-set:ad/#"
@@ -90,47 +102,86 @@ lib.mkIf config.services.smartdns.enable {
   };
 
   systemd = {
+    tmpfiles.rules = map (name: "f ${geositeDir}/${name} 0644 root root -") (
+      builtins.attrNames geositeLists
+    );
+
     timers."updategeosite" = {
       wantedBy = [ "timers.target" ];
       timerConfig = {
         OnCalendar = "*-*-* 07:30:00";
+        RandomizedDelaySec = "15m";
         Persistent = true;
-        Unit = "updategeosite.service";
       };
     };
+
     services."updategeosite" = {
       path = with pkgs; [
-        coreutils
-        gnugrep
-        wget
+        curl
+        diffutils
       ];
       script = ''
         set -euo pipefail
-        tmpfile1=$(mktemp)
-        wget -q -O - \
-        "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/direct-list.txt" \
-        "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/china-list.txt" | \
-        grep -v '^[[:space:]]*$' | \
-        sort -u > $tmpfile1 && \
-        mv $tmpfile1 /var/lib/smartdns/china.list
 
-        tmpfile2=$(mktemp)
-        wget -q -O - \
-        "https://cdn.jsdelivr.net/gh/Loyalsoldier/v2ray-rules-dat@release/reject-list.txt" | \
-        sort -u > $tmpfile2 && \
-        mv $tmpfile2 /var/lib/smartdns/ads.list
+        state_dir=${lib.escapeShellArg geositeDir}
+        tmpdir=$(mktemp -d "$state_dir/.update.XXXXXX")
+        trap 'rm -rf "$tmpdir"' EXIT
 
-        systemctl restart smartdns.service
+        fetch_list() {
+          local name="$1"
+          shift
+          local staged="$tmpdir/$name"
+
+          {
+            for url in "$@"; do
+              curl -fsSL \
+                --retry 3 \
+                --retry-delay 2 \
+                --connect-timeout 15 \
+                --max-time 60 \
+                "$url"
+              printf '\n'
+            done
+          } | grep -v '^[[:space:]]*$' | sort -u > "$staged"
+
+          if [ ! -s "$staged" ]; then
+            echo "Error: fetched empty rule list for $name" >&2
+            return 1
+          fi
+
+          chmod 0644 "$staged"
+        }
+
+        ${lib.concatStringsSep "\n" (
+          lib.mapAttrsToList (
+            name: urls: "fetch_list ${lib.escapeShellArg name} ${lib.escapeShellArgs urls}"
+          ) geositeLists
+        )}
+
+        changed=0
+        for name in ${lib.escapeShellArgs (builtins.attrNames geositeLists)}; do
+          staged="$tmpdir/$name"
+          target="$state_dir/$name"
+          if ! cmp -s "$staged" "$target"; then
+            mv -f "$staged" "$target"
+            changed=1
+          fi
+        done
+
+        if [ "$changed" -eq 1 ]; then
+          systemctl try-restart smartdns.service
+        fi
       '';
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
       serviceConfig = {
         Type = "oneshot";
+        StateDirectory = "smartdns";
       };
     };
   };
 
   preservation.preserveAt."/nix/persist".directories = [
-    "/var/lib/smartdns"
+    geositeDir
   ];
 }
