@@ -8,6 +8,8 @@
 {
   programs.git = {
     enable = true;
+    # Installed at system level in modules/development/default.nix.
+    package = null;
     lfs.enable = true;
     signing = lib.mkMerge [
       {

@@ -24,6 +24,8 @@
 
   config = lib.mkMerge [
     {
+      environment.systemPackages = [ pkgs.git ];
+
       home-manager.users.${config.custom.mainUser} =
         { config, osConfig, ... }:
         {
@@ -37,7 +39,6 @@
               {
                 packages = with pkgs; [
                   curl
-                  wget
                   openssh
                   nodejs
                   pnpm
@@ -56,7 +57,6 @@
         };
     }
     (lib.optionalAttrs (_class == "nixos") {
-      environment.systemPackages = [ pkgs.git ];
       home-manager.users.${config.custom.mainUser} =
         { osConfig, ... }:
         {

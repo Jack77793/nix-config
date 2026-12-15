@@ -18,6 +18,7 @@
     squashfsTools
     unrar
     unzipNLS
+    wget
     which
     whois
     xxd

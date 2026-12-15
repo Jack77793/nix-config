@@ -55,7 +55,6 @@ lib.mkMerge [
       systemPackages = with pkgs; [
         nautilus
         nautilus-python
-        papers
       ];
     };
 
@@ -76,6 +75,7 @@ lib.mkMerge [
           gnome-weather
           loupe
           newsflash
+          papers
           papirus-icon-theme
           resources
           snapshot
@@ -112,10 +112,7 @@ lib.mkMerge [
         style.name = "kvantum";
       };
 
-      services = {
-        gnome-keyring.enable = true;
-        mpris-proxy.enable = true;
-      };
+      services.mpris-proxy.enable = true;
     };
 
     i18n.inputMethod = {
@@ -127,15 +124,13 @@ lib.mkMerge [
       type = "ibus";
     };
 
+    # GSConnect
     networking.firewall = {
       allowedTCPPortRanges = [
         {
           from = 1714;
           to = 1764;
         }
-      ];
-      allowedTCPPorts = [
-        53317
       ];
       allowedUDPPortRanges = [
         {

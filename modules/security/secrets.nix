@@ -13,7 +13,7 @@
   config = lib.mkIf config.custom.security.agenix.enable (
     lib.mkMerge [
       {
-        environment.systemPackages = [
+        home-manager.users.${config.custom.mainUser}.home.packages = [
           agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
         ];
       }

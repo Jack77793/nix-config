@@ -7,9 +7,12 @@ lib.mkIf config.custom.hostDefaults.enable {
       enable = true;
       allowedTCPPorts = [
         9000
+        53317 # localsend
       ];
       # allowedTCPPortRanges = [];
-      # allowedUDPPorts = [];
+      allowedUDPPorts = [
+        53317 # localsend
+      ];
       # allowedUDPPortRanges = [];
     };
   };

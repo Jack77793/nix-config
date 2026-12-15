@@ -1,6 +1,5 @@
 export NEWLINE=$'\n'
 export PROMPT="$NEWLINE%B%F{magenta}#%b%f %B%F{blue}%n%b%f @ %B%F{green}%m%b%f in %B%F{yellow}%~%b%f [%*] %B%F{red}%(?..%?)%b%f$NEWLINE%B%F{red}%#%b%f "
-export BAT_THEME="Nord"
 
 typeset -g -A key
 key[Home]="${terminfo[khome]}"

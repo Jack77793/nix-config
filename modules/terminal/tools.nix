@@ -2,7 +2,10 @@
 
 {
   programs = {
-    bat.enable = true;
+    bat = {
+      enable = true;
+      config.theme = "Nord";
+    };
 
     eza = {
       enable = true;

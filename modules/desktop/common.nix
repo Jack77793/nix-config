@@ -28,8 +28,5 @@ lib.mkIf config.custom.desktop.enable {
     ];
   };
 
-  programs = {
-    dconf.enable = true;
-    seahorse.enable = true;
-  };
+  programs.dconf.enable = true;
 }

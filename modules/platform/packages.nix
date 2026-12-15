@@ -14,7 +14,6 @@ lib.mkIf config.custom.hostDefaults.enable {
     kexec-tools
     psmisc
     smartmontools
-    wget
     xfsprogs
   ];
 }

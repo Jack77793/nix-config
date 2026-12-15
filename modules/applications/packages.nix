@@ -41,10 +41,8 @@ in
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       coreutils
-      git
       macmon
       nodejs
-      wget
       zulu
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
