@@ -1,19 +1,19 @@
 { lib, pkgs, ... }:
 
+let
+  inherit (pkgs.stdenv.hostPlatform) isLinux;
+in
 {
   imports = [
-    ./cava.nix
-    ./mpd.nix
     ./mpv.nix
-    ./ncmpcpp.nix
   ];
 
-  home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.soundfont-fluid ];
+  home.packages = lib.optionals isLinux [ pkgs.soundfont-fluid ];
 
-  programs.obs-studio.enable = pkgs.stdenv.hostPlatform.isLinux;
+  programs.obs-studio.enable = isLinux;
 
   services = {
-    fluidsynth = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    fluidsynth = lib.mkIf isLinux {
       enable = true;
       extraOptions = [ "--sample-rate 48000" ];
       soundFont = "${pkgs.soundfont-fluid}/share/soundfonts/FluidR3_GM2-2.sf2";

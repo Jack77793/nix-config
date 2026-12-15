@@ -59,43 +59,30 @@
       treefmtEval = eachSystem (
         system: treefmt-nix.lib.evalModule nixpkgs.legacyPackages.${system} ./treefmt.nix
       );
+
+      mkNixosHost =
+        hostPath:
+        nixpkgs.lib.nixosSystem {
+          specialArgs = inputs;
+          modules = [
+            ./modules
+            hostPath
+          ];
+        };
     in
     {
       nixosConfigurations = {
+        # Minimal LiveCD installer; intentionally skips ./modules.
         Akashi = nixpkgs.lib.nixosSystem {
           specialArgs = inputs;
           modules = [
             ./hosts/akashi
           ];
         };
-        Akitsushima = nixpkgs.lib.nixosSystem {
-          specialArgs = inputs;
-          modules = [
-            ./modules
-            ./hosts/akitsushima
-          ];
-        };
-        Amagi = nixpkgs.lib.nixosSystem {
-          specialArgs = inputs;
-          modules = [
-            ./modules
-            ./hosts/amagi
-          ];
-        };
-        Asanagi = nixpkgs.lib.nixosSystem {
-          specialArgs = inputs;
-          modules = [
-            ./modules
-            ./hosts/asanagi
-          ];
-        };
-        Asuka = nixpkgs.lib.nixosSystem {
-          specialArgs = inputs;
-          modules = [
-            ./modules
-            ./hosts/asuka
-          ];
-        };
+        Akitsushima = mkNixosHost ./hosts/akitsushima;
+        Amagi = mkNixosHost ./hosts/amagi;
+        Asanagi = mkNixosHost ./hosts/asanagi;
+        Asuka = mkNixosHost ./hosts/asuka;
       };
 
       darwinConfigurations.Akatsuki = nix-darwin.lib.darwinSystem {

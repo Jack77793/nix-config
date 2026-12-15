@@ -5,11 +5,15 @@
   ...
 }:
 
+let
+  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+in
 {
   programs.ghostty = {
     enable = true;
     enableZshIntegration = config.programs.zsh.enable;
-    package = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (lib.mkDefault null);
+    # Installed via Homebrew cask on macOS (modules/applications/homebrew.nix).
+    package = lib.mkIf isDarwin (lib.mkDefault null);
     settings = lib.mkMerge [
       (lib.mapAttrs (_: lib.mkDefault) {
         bold-color = "bright";
@@ -18,7 +22,7 @@
         window-height = 36;
         window-width = 128;
       })
-      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin (
+      (lib.mkIf isDarwin (
         lib.mapAttrs (_: lib.mkDefault) {
           font-family = "Sarasa Fixed SC";
           font-size = 16;
@@ -26,7 +30,7 @@
           window-theme = "auto";
         }
       ))
-      (lib.mkIf (!pkgs.stdenv.hostPlatform.isDarwin) (
+      (lib.mkIf isLinux (
         lib.mapAttrs (_: lib.mkDefault) {
           font-family = "monospace";
           font-size = 15;

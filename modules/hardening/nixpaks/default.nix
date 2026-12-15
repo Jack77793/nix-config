@@ -66,11 +66,12 @@ lib.mkIf config.custom.desktop.enable {
               desktopItem
             ];
           };
+
+        wrapOverridable =
+          package: module: lib.makeOverridable (args: wrap (package.override args) module) { };
       in
       {
-        chromium-sandboxed = lib.makeOverridable (
-          args: wrap (prev.chromium.override args) ./chromium.nix
-        ) { };
+        chromium-sandboxed = wrapOverridable prev.chromium ./chromium.nix;
         qq = wrap prev.qq ./qq.nix;
         steam = wrap (prev.steam.override {
           extraPkgs =
@@ -88,9 +89,7 @@ lib.mkIf config.custom.desktop.enable {
               [ package32 ] ++ extraPackages32;
         }) ./steam.nix;
         telegram-desktop = wrap prev.telegram-desktop ./telegram-desktop.nix;
-        thunderbird = lib.makeOverridable (
-          args: wrap (prev.thunderbird.override args) ./thunderbird.nix
-        ) { };
+        thunderbird = wrapOverridable prev.thunderbird ./thunderbird.nix;
         wechat = wrap prev.wechat ./wechat.nix;
       }
     )

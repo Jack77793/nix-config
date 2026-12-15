@@ -1,8 +1,6 @@
-{ pkgs, ... }:
-
 {
   programs.cava = {
-    enable = pkgs.stdenv.hostPlatform.isLinux;
+    enable = true;
     settings = {
       color = {
         gradient = 1;

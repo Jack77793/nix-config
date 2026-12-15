@@ -20,6 +20,7 @@
         nodejs
         yt-dlp
       ];
+      # Expects `age.secrets.{gemini,deepseek}` to be declared in the host's secrets.nix.
       models.providers = {
         google.apiKey = "!cat ${osConfig.age.secrets.gemini.path}";
         deepseek.apiKey = "!cat ${osConfig.age.secrets.deepseek.path}";

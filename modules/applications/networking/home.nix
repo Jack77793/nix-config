@@ -1,8 +1,6 @@
 {
   imports = [
     ./aria2.nix
-    ./browser.nix
-    ./mail.nix
   ];
 
   programs = {

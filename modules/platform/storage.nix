@@ -17,27 +17,20 @@ lib.mkMerge [
             inInitrd = true;
             how = "symlink";
           }
-          {
-            file = "/etc/ssh/ssh_host_rsa_key";
-            how = "symlink";
-            configureParent = true;
-          }
-          {
-            file = "/etc/ssh/ssh_host_rsa_key.pub";
-            how = "symlink";
-            configureParent = true;
-          }
-          {
-            file = "/etc/ssh/ssh_host_ed25519_key";
-            how = "symlink";
-            configureParent = true;
-          }
-          {
-            file = "/etc/ssh/ssh_host_ed25519_key.pub";
-            how = "symlink";
-            configureParent = true;
-          }
-        ];
+        ]
+        ++
+          map
+            (key: {
+              file = "/etc/ssh/${key}";
+              how = "symlink";
+              configureParent = true;
+            })
+            [
+              "ssh_host_rsa_key"
+              "ssh_host_rsa_key.pub"
+              "ssh_host_ed25519_key"
+              "ssh_host_ed25519_key.pub"
+            ];
       };
     };
 

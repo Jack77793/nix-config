@@ -33,6 +33,7 @@
           isNormalUser = true;
           initialHashedPassword = myVars.initialHashedPassword;
           uid = 1000;
+          # Priority 900 overrides NixOS mkDefault while allowing host configs (priority 100) to override it.
           shell = lib.mkOverride 900 pkgs.zsh;
           home = "/home/${config.custom.mainUser}";
           extraGroups = lib.mkDefault myVars.usergroups;

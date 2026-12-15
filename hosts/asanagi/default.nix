@@ -35,7 +35,7 @@
 
   home-manager.users.${config.custom.mainUser} = {
     home.packages = with pkgs; [
-      nvtopPackages.intel
+      nvtop
     ];
     dconf.settings."org/gnome/mutter".experimental-features = [
       "scale-monitor-framebuffer"

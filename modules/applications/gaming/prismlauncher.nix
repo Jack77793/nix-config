@@ -7,6 +7,7 @@
 }:
 
 let
+  # Requires an explicit uid on the NixOS user (provided by defaultUser in modules/base/users.nix).
   prismRuntimeDirectory = "/run/user/${
     toString osConfig.users.users.${config.home.username}.uid
   }/prismlauncher";
@@ -53,6 +54,7 @@ in
         UseNativeGLFW = false;
         UseNativeOpenAL = false;
       };
+      # Installed via Homebrew cask on macOS (modules/applications/homebrew.nix).
       package = null;
     })
   ];

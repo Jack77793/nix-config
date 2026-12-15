@@ -10,7 +10,6 @@
     ./packages.nix
     ./tools.nix
     ./tmux.nix
-    ./shell/home.nix
   ];
 
   home.packages =

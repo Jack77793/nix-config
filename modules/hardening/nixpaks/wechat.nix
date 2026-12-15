@@ -34,6 +34,7 @@
   };
 
   bubblewrap = {
+    # Pre-create xdgDataHome/wechat before redirecting HOME into it.
     bind.rw = [
       [
         (sloth.mkdir (sloth.concat' sloth.appDataDir "/wechat"))

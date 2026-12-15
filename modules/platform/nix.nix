@@ -31,6 +31,7 @@ lib.mkMerge [
     nixpkgs.config.allowUnfree = lib.mkDefault true;
   }
   (lib.optionalAttrs (_class == "nixos") {
+    # Fallback `or false` is needed because LiveCD (Akashi) imports this file without base/core.nix.
     nix.gc.dates = lib.mkIf (config.custom.hostDefaults.enable or false) "weekly";
   })
   (lib.optionalAttrs (_class == "darwin") {

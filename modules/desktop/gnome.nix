@@ -5,18 +5,22 @@
   ...
 }:
 
+let
+  sharedInterfaceSettings = {
+    font-name = "sans-serif 12";
+    clock-format = "24h";
+    clock-show-seconds = true;
+    clock-show-weekday = true;
+    show-battery-percentage = true;
+  };
+in
 lib.mkMerge [
   (lib.mkIf config.custom.desktop.enable {
     home-manager.users.${config.custom.mainUser}.dconf.settings = {
-      "org/gnome/desktop/interface" = {
-        font-name = "sans-serif 12";
+      "org/gnome/desktop/interface" = sharedInterfaceSettings // {
         document-font-name = "sans-serif 12";
         monospace-font-name = "monospace 12";
         icon-theme = "Papirus";
-        clock-format = "24h";
-        clock-show-seconds = true;
-        clock-show-weekday = true;
-        show-battery-percentage = true;
       };
       "org/gnome/desktop/wm/preferences" = {
         button-layout = "appmenu:minimize,maximize,close";
@@ -143,13 +147,7 @@ lib.mkMerge [
 
     programs.dconf.profiles.gdm.databases = [
       {
-        settings."org/gnome/desktop/interface" = {
-          clock-format = "24h";
-          clock-show-seconds = true;
-          clock-show-weekday = true;
-          font-name = "sans-serif 12";
-          show-battery-percentage = true;
-        };
+        settings."org/gnome/desktop/interface" = sharedInterfaceSettings;
       }
     ];
 

@@ -31,6 +31,7 @@
 
     (lib.mkIf (config.custom.profile == "headless") {
       custom.networking.manager = lib.mkDefault "networkd";
+      # Priority 900 overrides the `balanced` mkDefault in modules/platform/hardware.nix.
       services.tuned.ppdSettings.main.default = lib.mkOverride 900 "throughput-performance";
     })
 

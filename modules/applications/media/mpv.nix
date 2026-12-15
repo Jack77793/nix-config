@@ -1,5 +1,8 @@
 { lib, pkgs, ... }:
 
+let
+  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+in
 {
   programs.mpv = {
     enable = true;
@@ -23,11 +26,11 @@
         video-sync = "display-resample";
         volume-max = 100;
       }
-      (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      (lib.mkIf isDarwin {
         hwdec = "videotoolbox";
         ytdl-raw-options = "cookies-from-browser=chrome";
       })
-      (lib.mkIf (pkgs.stdenv.hostPlatform.isLinux) {
+      (lib.mkIf isLinux {
         border = true;
         hwdec = "vaapi";
         osd-bar = false;
@@ -37,7 +40,7 @@
     ];
     scripts =
       with pkgs.mpvScripts;
-      lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+      lib.optionals isLinux [
         mpris
         thumbfast
         uosc
