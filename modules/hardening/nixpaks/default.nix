@@ -26,7 +26,7 @@ lib.mkIf config.custom.desktop.enable {
                   ./common.nix
                   module
                 ];
-                app.package = package;
+                app.package = lib.mkDefault package;
                 machineId.salt = config.networking.hostName;
               };
             };
@@ -73,21 +73,7 @@ lib.mkIf config.custom.desktop.enable {
       {
         chromium-sandboxed = wrapOverridable prev.chromium ./chromium.nix;
         qq = wrap prev.qq ./qq.nix;
-        steam = wrap (prev.steam.override {
-          extraPkgs =
-            p: with p; [
-              gamescope
-              mangohud
-              sarasa-gothic
-            ];
-          extraLibraries =
-            p:
-            with config.hardware.graphics;
-            if p.stdenv.hostPlatform.is64bit then
-              [ package ] ++ extraPackages
-            else
-              [ package32 ] ++ extraPackages32;
-        }) ./steam.nix;
+        steam = wrap prev.steam ./steam.nix;
         telegram-desktop = wrap prev.telegram-desktop ./telegram-desktop.nix;
         thunderbird = wrapOverridable prev.thunderbird ./thunderbird.nix;
         wechat = wrap prev.wechat ./wechat.nix;

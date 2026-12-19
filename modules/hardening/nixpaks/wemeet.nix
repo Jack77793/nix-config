@@ -6,7 +6,7 @@
 }:
 
 {
-  app.binPath = "bin/wemeet";
+  app.binPath = "bin/wemeet-xwayland";
   flatpak.appId = "com.tencent.wemeet";
 
   desktopEntry = {
@@ -39,6 +39,11 @@
   };
 
   bubblewrap = {
+    sockets = {
+      wayland = lib.mkForce false;
+      x11 = true;
+    };
+
     bind.rw = lib.mkBefore (
       with sloth;
       [
@@ -52,7 +57,13 @@
     env = {
       LANG = lib.mkForce "zh_CN.UTF-8";
       PATH = lib.makeBinPath [ pkgs.coreutils ];
-      QT_QPA_PLATFORM = "wayland";
-    };
+      QT_AUTO_SCREEN_SCALE_FACTOR = "1";
+      QT_ENABLE_HIGHDPI_SCALING = "1";
+      QT_SCALE_FACTOR_ROUNDING_POLICY = "PassThrough";
+    }
+    // lib.genAttrs [
+      "DISPLAY"
+      "XAUTHORITY"
+    ] (name: sloth.envOr name "");
   };
 }

@@ -1,11 +1,30 @@
 {
   lib,
+  osConfig,
+  pkgs,
   sloth,
   ...
 }:
 
 {
-  app.binPath = "bin/steam";
+  app = {
+    package = pkgs.steam.override {
+      extraPkgs =
+        p: with p; [
+          gamescope
+          mangohud
+          sarasa-gothic
+        ];
+      extraLibraries =
+        p:
+        with osConfig.hardware.graphics;
+        if p.stdenv.hostPlatform.is64bit then
+          [ package ] ++ extraPackages
+        else
+          [ package32 ] ++ extraPackages32;
+    };
+    binPath = "bin/steam";
+  };
   flatpak.appId = "com.valvesoftware.Steam";
   pasta.enable = false;
 
