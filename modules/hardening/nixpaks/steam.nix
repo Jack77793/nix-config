@@ -7,6 +7,7 @@
 {
   app.binPath = "bin/steam";
   flatpak.appId = "com.valvesoftware.Steam";
+  pasta.enable = false;
 
   desktopEntry = {
     desktopName = "Steam";
