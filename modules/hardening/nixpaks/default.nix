@@ -91,6 +91,7 @@ lib.mkIf config.custom.desktop.enable {
         telegram-desktop = wrap prev.telegram-desktop ./telegram-desktop.nix;
         thunderbird = wrapOverridable prev.thunderbird ./thunderbird.nix;
         wechat = wrap prev.wechat ./wechat.nix;
+        wemeet = wrap prev.wemeet ./wemeet.nix;
       }
     )
   ];
