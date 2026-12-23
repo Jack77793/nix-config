@@ -1,13 +1,18 @@
 {
+  config,
   lib,
-  osConfig,
+  pkgs,
   ...
 }:
 
-lib.mkIf osConfig.custom.development.uv.enable {
-  programs.uv = {
-    enable = true;
-    settings = {
+let
+  tomlFormat = pkgs.formats.toml { };
+in
+lib.mkIf config.custom.development.uv.enable {
+  home-manager.users.${config.custom.mainUser} = {
+    home.packages = [ pkgs.uv ];
+
+    xdg.configFile."uv/uv.toml".source = tomlFormat.generate "uv.toml" {
       exclude-newer = "3 days ago";
       pip = {
         extra-index-url = [

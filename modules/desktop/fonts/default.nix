@@ -71,20 +71,10 @@ lib.mkIf config.custom.desktop.enable (
         };
       };
 
-      home-manager.users.${config.custom.mainUser}.fonts.fontconfig = {
-        inherit defaultFonts;
-        enable = true;
-        configFile = {
-          mappings = {
-            enable = true;
-            priority = 80;
-            source = ./config/mappings.conf;
-          };
-          steam = lib.mkIf config.custom.applications.gaming.enable {
-            enable = true;
-            priority = 75;
-            source = ./config/steam.conf;
-          };
+      home-manager.users.${config.custom.mainUser}.xdg.configFile = {
+        "fontconfig/conf.d/80-mappings.conf".source = ./config/mappings.conf;
+        "fontconfig/conf.d/75-steam.conf" = lib.mkIf config.custom.applications.gaming.enable {
+          source = ./config/steam.conf;
         };
       };
     })

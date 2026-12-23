@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  osConfig,
   ...
 }:
 
@@ -13,8 +12,8 @@
     description = "Additional packages in the shared Python environment.";
   };
 
-  config = lib.mkIf osConfig.custom.development.python.enable {
-    home.packages = [
+  config = lib.mkIf config.custom.development.python.enable {
+    home-manager.users.${config.custom.mainUser}.home.packages = [
       (pkgs.python3.withPackages config.custom.development.python.extraPackages)
     ];
   };

@@ -8,7 +8,6 @@
   imports = [
     (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix")
     ../../modules/platform/nix.nix
-    ../../modules/terminal/tmux.nix
   ];
 
   networking.hostName = "Akashi";
@@ -44,6 +43,10 @@
       defaultEditor = true;
       viAlias = true;
       vimAlias = true;
+    };
+    tmux = {
+      enable = true;
+      extraConfig = builtins.readFile ../../modules/terminal/tmux.conf;
     };
   };
 

@@ -1,25 +1,22 @@
 {
-  programs.tmux = {
-    enable = true;
-    clock24 = true;
-    baseIndex = 0;
-    escapeTime = 50;
-    historyLimit = 16384;
-    keyMode = "vi";
-    terminal = "screen-256color";
-    extraConfig = ''
-      bind v split-window -h
-      bind s split-window -v
+  config,
+  lib,
+  pkgs,
+  _class,
+  ...
+}:
 
-      bind h select-pane -L
-      bind j select-pane -D
-      bind k select-pane -U
-      bind l select-pane -R
+let
+  shell = if _class == "darwin" then pkgs.zsh else config.users.users.${config.custom.mainUser}.shell;
+  shellPath = if lib.isDerivation shell then "${shell}${shell.shellPath}" else shell;
+in
+{
+  home-manager.users.${config.custom.mainUser} = {
+    home.packages = [ pkgs.tmux ];
 
-      bind -r H resize-pane -L 5
-      bind -r J resize-pane -D 5
-      bind -r K resize-pane -U 5
-      bind -r L resize-pane -R 5
+    xdg.configFile."tmux/tmux.conf".text = ''
+      set  -g default-shell "${shellPath}"
+      ${builtins.readFile ./tmux.conf}
     '';
   };
 }

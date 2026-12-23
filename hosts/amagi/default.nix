@@ -36,13 +36,11 @@
 
   programs.proxychains.proxies.sing-box.host = "192.168.1.72";
 
-  home-manager.users.${config.custom.mainUser} = {
-    home.packages = with pkgs; [
+  home-manager.users.${config.custom.mainUser}.home = {
+    packages = with pkgs; [
       frp
+      zulu25
     ];
-    programs.java = {
-      enable = true;
-      package = pkgs.zulu25;
-    };
+    sessionVariables.JAVA_HOME = "${pkgs.zulu25.home}";
   };
 }

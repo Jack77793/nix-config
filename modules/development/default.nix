@@ -6,10 +6,16 @@
   ...
 }:
 
+let
+  homeDir = config.users.users.${config.custom.mainUser}.home;
+in
 {
   imports = [
-    ./neovim
     ./agents
+    ./git.nix
+    ./neovim
+    ./python.nix
+    ./uv.nix
   ];
 
   options.custom.development = {
@@ -23,50 +29,33 @@
   };
 
   config = lib.mkMerge [
-    {
-      environment.systemPackages = [ pkgs.git ];
-
-      home-manager.users.${config.custom.mainUser} =
-        { config, osConfig, ... }:
-        {
-          imports = [
-            ./git.nix
-            ./python.nix
-            ./uv.nix
-          ];
-          home =
-            lib.mkIf (osConfig.custom.development.enable && (osConfig.custom.profile or null) == "sandbox")
-              {
-                packages = with pkgs; [
-                  curl
-                  openssh
-                  nodejs
-                  pnpm
-                  gcc
-                  cmake
-                  pkg-config
-                ];
-                sessionVariables = {
-                  TERM = "xterm-256color";
-                  JITI_FS_CACHE = "${config.xdg.cacheHome}/jiti";
-                  npm_config_cache = "${config.xdg.cacheHome}/npm";
-                  PNPM_HOME = "${config.xdg.dataHome}/pnpm";
-                };
-                sessionPath = [ "${config.xdg.dataHome}/pnpm" ];
-              };
+    (lib.mkIf (config.custom.development.enable && (config.custom.profile or null) == "sandbox") {
+      home-manager.users.${config.custom.mainUser}.home = {
+        packages = with pkgs; [
+          curl
+          openssh
+          nodejs
+          pnpm
+          gcc
+          cmake
+          pkg-config
+        ];
+        sessionVariables = {
+          TERM = "xterm-256color";
+          JITI_FS_CACHE = "${homeDir}/.cache/jiti";
+          npm_config_cache = "${homeDir}/.cache/npm";
+          PNPM_HOME = "${homeDir}/.local/share/pnpm";
         };
-    }
+        sessionPath = [ "${homeDir}/.local/share/pnpm" ];
+      };
+    })
     (lib.optionalAttrs (_class == "nixos") {
-      home-manager.users.${config.custom.mainUser} =
-        { osConfig, ... }:
-        {
-          custom.development.python.extraPackages = lib.mkAfter (
-            ps:
-            lib.optionals (osConfig.custom.development.enable && osConfig.custom.desktop.enable) [
-              ps.secretstorage
-            ]
-          );
-        };
+      custom.development.python.extraPackages = lib.mkAfter (
+        ps:
+        lib.optionals (config.custom.development.enable && config.custom.desktop.enable) [
+          ps.secretstorage
+        ]
+      );
     })
   ];
 }

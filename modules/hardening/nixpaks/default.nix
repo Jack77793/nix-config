@@ -81,7 +81,4 @@ lib.mkIf config.custom.desktop.enable {
       }
     )
   ];
-
-  # Sandbox Chromium via Home Manager so pkgs.chromium stays unwrapped for headless tools (e.g. MCP).
-  home-manager.users.${config.custom.mainUser}.programs.chromium.package = pkgs.chromium-sandboxed;
 }

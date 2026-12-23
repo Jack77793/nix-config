@@ -1,21 +1,27 @@
-{ config, ... }:
-
 {
-  programs = {
-    bat = {
-      enable = true;
-      config.theme = "Nord";
-    };
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
-    eza = {
-      enable = true;
-      git = true;
-      icons = "auto";
-    };
+let
+  jsonFormat = pkgs.formats.json { };
+in
+{
+  home-manager.users.${config.custom.mainUser} = lib.mkMerge [
+    # bat
+    {
+      home.packages = [ pkgs.bat ];
+      xdg.configFile."bat/config".text = ''
+        --theme='Nord'
+      '';
+    }
 
-    fastfetch = {
-      enable = true;
-      settings = {
+    # fastfetch
+    {
+      home.packages = [ pkgs.fastfetch ];
+      xdg.configFile."fastfetch/config.jsonc".source = jsonFormat.generate "fastfetch-config.jsonc" {
         display.size.maxPrefix = "TB";
         modules = [
           "title"
@@ -44,41 +50,36 @@
           "colors"
         ];
       };
-    };
+    }
 
-    fzf.enable = true;
+    # htop
+    {
+      home.packages = [ pkgs.htop ];
+      xdg.configFile."htop/htoprc".text = ''
+        delay=5
+        highlight_base_name=1
+        left_meter_modes=1 1 2 2
+        left_meters=LeftCPUs2 CPU System Tasks
+        right_meter_modes=1 1 2 2
+        right_meters=RightCPUs2 MemorySwap LoadAverage Uptime
+        show_cpu_frequency=1
+        show_cpu_temperature=1
+        show_cpu_usage=1
+        show_program_path=1
+      '';
+    }
 
-    htop = {
-      enable = true;
-      settings = {
-        delay = 5;
-        highlight_base_name = 1;
-        show_cpu_frequency = 1;
-        show_cpu_temperature = 1;
-        show_cpu_usage = 1;
-        show_program_path = 1;
-      }
-      // (
-        with config.lib.htop;
-        leftMeters [
-          (bar "LeftCPUs2")
-          (bar "CPU")
-          (text "System")
-          (text "Tasks")
+    # Unconfigured CLI tools
+    {
+      home.packages =
+        with pkgs;
+        [
+          eza
+          fzf
+          jq
+          ripgrep
         ]
-      )
-      // (
-        with config.lib.htop;
-        rightMeters [
-          (bar "RightCPUs2")
-          (bar "MemorySwap")
-          (text "LoadAverage")
-          (text "Uptime")
-        ]
-      );
-    };
-
-    jq.enable = true;
-    ripgrep.enable = true;
-  };
+        ++ lib.optional config.custom.desktop.enable pkgs.ripgrep-all;
+    }
+  ];
 }

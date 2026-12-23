@@ -7,28 +7,26 @@
 }:
 
 {
+  imports = [
+    ./prismlauncher.nix
+  ];
+
   options = lib.optionalAttrs (_class == "nixos") {
     custom.applications.gaming.enable = lib.mkEnableOption "gaming related accessories";
   };
 
-  config = lib.mkMerge [
-    {
-      home-manager.users =
-        lib.mkIf (_class == "darwin" || (_class == "nixos" && config.custom.applications.gaming.enable))
-          {
-            ${config.custom.mainUser}.imports = [ ./prismlauncher.nix ];
-          };
-    }
-    (lib.optionalAttrs (_class == "nixos") (
-      lib.mkIf config.custom.applications.gaming.enable {
-        assertions = [
-          {
-            assertion = config.custom.desktop.enable;
-            message = "Gaming option cannot be enabled without desktop enabled.";
-          }
-        ];
+  config = lib.optionalAttrs (_class == "nixos") (
+    lib.mkIf config.custom.applications.gaming.enable {
+      assertions = [
+        {
+          assertion = config.custom.desktop.enable;
+          message = "Gaming option cannot be enabled without desktop enabled.";
+        }
+      ];
 
-        home-manager.users.${config.custom.mainUser} = {
+      home-manager.users.${config.custom.mainUser} = lib.mkMerge [
+        # Games & launchers
+        {
           home.packages = with pkgs; [
             gnome-mines
             gnome-sudoku
@@ -36,33 +34,32 @@
             osu-lazer-bin
             steam
           ];
+        }
 
-          programs = {
-            mangohud = {
-              enable = true;
-              settings = {
-                cpu_mhz = true;
-                cpu_power = true;
-                cpu_stats = true;
-                cpu_temp = true;
-                font_file = "${pkgs.nerd-fonts.iosevka-term}/share/fonts/truetype/NerdFonts/IosevkaTerm/IosevkaTermNerdFont-Bold.ttf";
-                fps = true;
-                frame_timing = true;
-                frametime = true;
-                gpu_core_clock = true;
-                gpu_stats = true;
-                gpu_temp = true;
-                proc_vram = true;
-                procmem = true;
-                text_outline = true;
-                throttling_status = true;
-              };
-            };
-          };
-        };
+        # MangoHud
+        {
+          home.packages = [ pkgs.mangohud ];
+          xdg.configFile."MangoHud/MangoHud.conf".text = ''
+            cpu_mhz
+            cpu_power
+            cpu_stats
+            cpu_temp
+            font_file=${pkgs.nerd-fonts.iosevka-term}/share/fonts/truetype/NerdFonts/IosevkaTerm/IosevkaTermNerdFont-Bold.ttf
+            fps
+            frame_timing
+            frametime
+            gpu_core_clock
+            gpu_stats
+            gpu_temp
+            proc_vram
+            procmem
+            text_outline
+            throttling_status
+          '';
+        }
+      ];
 
-        programs.gamescope.enable = true;
-      }
-    ))
-  ];
+      programs.gamescope.enable = true;
+    }
+  );
 }

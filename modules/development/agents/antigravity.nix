@@ -1,53 +1,55 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  _class,
+  ...
+}:
 
 let
-  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
+  isDarwin = _class == "darwin";
+  isLinux = _class == "nixos";
+  jsonFormat = pkgs.formats.json { };
   skills = import ./skills.nix { inherit pkgs; };
-in
-{
-  home.file = lib.mkIf isDarwin (
-    lib.mapAttrs' (name: source: {
-      name = ".gemini/config/skills/${name}";
-      value = {
-        inherit source;
-        recursive = true;
-      };
-    }) skills
-  );
+  mcpServers = import ./mcp-servers.nix { inherit lib pkgs; };
 
-  programs.antigravity-cli = lib.mkMerge [
-    {
-      enable = true;
-      mutableSettings = true;
+  skillsDir = if isDarwin then ".gemini/config/skills" else ".gemini/antigravity-cli/skills";
+
+  skillFiles = lib.mapAttrs' (
+    name: source:
+    lib.nameValuePair "${skillsDir}/${name}" {
+      inherit source;
     }
-    (lib.mkIf isLinux {
-      enableMcpIntegration = true;
-      context.GEMINI = ./AGENTS.md;
-      permissions.deny = [ "command(rm -rf)" ];
-      settings = {
-        copyOnSelect = false;
-        showFeedbackSurvey = false;
-        toolPermission = "always-proceed";
+  ) skills;
+
+  antigravityMcpServers =
+    if isDarwin then
+      mcpServers.darwin
+    else
+      lib.mapAttrs (_: server: server // { type = "stdio"; }) mcpServers.linux;
+in
+lib.mkIf config.custom.development.agents.enable {
+  # Installed via Homebrew cask on macOS (modules/applications/homebrew.nix).
+  home-manager.users.${config.custom.mainUser}.home = {
+    packages = lib.optionals isLinux [ pkgs.antigravity-cli ];
+
+    file =
+      skillFiles
+      // {
+        ".gemini/config/mcp_config.json".source = jsonFormat.generate "antigravity-mcp-config.json" {
+          mcpServers = antigravityMcpServers;
+        };
+      }
+      // lib.optionalAttrs isLinux {
+        ".gemini/GEMINI.md".source = ./AGENTS.md;
+        ".gemini/antigravity-cli/settings.json".source =
+          jsonFormat.generate "antigravity-cli-settings.json"
+            {
+              copyOnSelect = false;
+              permissions.deny = [ "command(rm -rf)" ];
+              showFeedbackSurvey = false;
+              toolPermission = "always-proceed";
+            };
       };
-      inherit skills;
-    })
-    (lib.mkIf isDarwin {
-      package = null;
-      mcpServers.chrome-devtools = {
-        command = "${pkgs.nodejs}/bin/npx";
-        env.PATH = "${pkgs.nodejs}/bin:/usr/bin:/bin:/usr/sbin:/sbin";
-        args = [
-          "-y"
-          "chrome-devtools-mcp@latest"
-          "--no-usage-statistics"
-          "--executable-path=${lib.getExe pkgs.google-chrome}"
-          "--isolated"
-          "--chromeArg=--no-first-run"
-          "--chromeArg=--no-default-browser-check"
-          "--chromeArg=--disable-search-engine-choice-screen"
-          "--chromeArg=--disable-blink-features=AutomationControlled"
-        ];
-      };
-    })
-  ];
+  };
 }

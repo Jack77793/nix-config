@@ -2,43 +2,60 @@
   config,
   lib,
   pkgs,
+  _class,
   ...
 }:
 
-{
-  programs.aria2 = {
-    enable = true;
-    systemd.enable = pkgs.stdenv.hostPlatform.isLinux;
-    settings = {
-      bt-enable-lpd = true;
-      bt-max-open-files = 256;
-      bt-max-peers = 0;
-      continue = true;
-      dir = "${config.home.homeDirectory}/Downloads";
-      enable-dht = true;
-      enable-dht6 = true;
-      enable-rpc = true;
-      file-allocation = lib.mkDefault "falloc";
-      max-concurrent-downloads = 16;
-      max-connection-per-server = 16;
-      min-split-size = "1M";
-      peer-agent = "qBittorrent/4.5.2";
-      peer-id-prefix = "-qB4520-";
-      rpc-listen-all = true;
-      rpc-listen-port = 6800;
-      split = 64;
-    };
-  };
+let
+  homeDir = config.users.users.${config.custom.mainUser}.home;
+in
+lib.mkIf config.custom.desktop.enable (
+  lib.mkMerge [
+    {
+      home-manager.users.${config.custom.mainUser} = {
+        home.packages = [ pkgs.aria2 ];
 
-  launchd.agents.aria2 = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
-    enable = true;
-    config = {
-      ProgramArguments = [
-        "${pkgs.aria2}/bin/aria2c"
-        "--conf-path=${config.xdg.configHome}/aria2/aria2.conf"
-      ];
-      KeepAlive = true;
-      RunAtLoad = true;
-    };
-  };
-}
+        xdg.configFile."aria2/aria2.conf".text = ''
+          bt-enable-lpd=true
+          bt-max-open-files=256
+          bt-max-peers=0
+          continue=true
+          dir=${homeDir}/Downloads
+          enable-dht=true
+          enable-dht6=true
+          enable-rpc=true
+          file-allocation=falloc
+          max-concurrent-downloads=16
+          max-connection-per-server=16
+          min-split-size=1M
+          peer-agent=qBittorrent/4.5.2
+          peer-id-prefix=-qB4520-
+          rpc-listen-all=true
+          rpc-listen-port=6800
+          split=64
+        '';
+      };
+    }
+    (lib.optionalAttrs (_class == "nixos") {
+      systemd.user.services.aria2 = {
+        description = "Aria2c daemon";
+        documentation = [ "man:aria2c(1)" ];
+        wantedBy = [ "default.target" ];
+        serviceConfig = {
+          ExecStart = "${lib.getExe pkgs.aria2} --enable-rpc";
+          Restart = "on-failure";
+        };
+      };
+    })
+    (lib.optionalAttrs (_class == "darwin") {
+      launchd.user.agents.aria2.serviceConfig = {
+        ProgramArguments = [
+          "${lib.getExe pkgs.aria2}"
+          "--conf-path=${homeDir}/.config/aria2/aria2.conf"
+        ];
+        KeepAlive = true;
+        RunAtLoad = true;
+      };
+    })
+  ]
+)

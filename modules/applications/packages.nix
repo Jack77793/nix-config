@@ -1,18 +1,19 @@
 {
+  config,
   lib,
-  osConfig,
   pkgs,
+  _class,
   ...
 }:
 
 let
   hasIntelVpl =
-    pkgs.stdenv.hostPlatform.isLinux
+    _class == "nixos"
     && pkgs.stdenv.hostPlatform.isx86_64
-    && builtins.elem pkgs.vpl-gpu-rt (osConfig.hardware.graphics.extraPackages or [ ]);
+    && builtins.elem pkgs.vpl-gpu-rt (config.hardware.graphics.extraPackages or [ ]);
 in
-{
-  home.packages =
+lib.mkIf config.custom.desktop.enable {
+  home-manager.users.${config.custom.mainUser}.home.packages =
     with pkgs;
     [
       android-tools
@@ -39,13 +40,13 @@ in
       tokei
       vorbis-tools
     ]
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+    ++ lib.optionals (_class == "darwin") [
       coreutils
       macmon
       nodejs
       zulu
     ]
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+    ++ lib.optionals (_class == "nixos") [
       audacity
       bleachbit
       caddy

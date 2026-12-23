@@ -1,25 +1,14 @@
-{ pkgs, ... }:
-
 {
-  programs.mcp = {
-    enable = true;
-    servers = {
-      chrome-devtools = {
-        command = "${pkgs.nodejs}/bin/npx";
-        args = [
-          "-y"
-          "chrome-devtools-mcp@latest"
-          "--no-usage-statistics"
-          "--executable-path=${pkgs.chromium}/bin/chromium"
-          "--headless"
-          "--isolated"
-          "--chromeArg=--no-first-run"
-          "--chromeArg=--no-default-browser-check"
-          "--chromeArg=--disable-search-engine-choice-screen"
-          "--chromeArg=--disable-blink-features=AutomationControlled"
-        ];
-      };
-      nixos.command = "${pkgs.mcp-nixos}/bin/mcp-nixos";
-    };
-  };
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  mcpServers = import ./mcp-servers.nix { inherit lib pkgs; };
+in
+lib.mkIf config.custom.development.agents.enable {
+  home-manager.users.${config.custom.mainUser}.xdg.configFile."mcp/mcp.json".source =
+    mcpServers.linuxJson;
 }

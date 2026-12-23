@@ -3,7 +3,6 @@
     mainUser = "jack77793";
     development.enable = true;
     development.agents.enable = true;
-    security.agenix.enable = true;
     stateVersion = "26.11";
   };
 

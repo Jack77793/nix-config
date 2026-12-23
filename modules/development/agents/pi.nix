@@ -1,31 +1,46 @@
 {
   config,
+  lib,
   pkgs,
-  osConfig,
   ...
 }:
 
-{
-  home.file."${config.programs.pi-coding-agent.configDir}/mcp.json" = {
-    enable = config.programs.mcp.enable;
-    source = config.xdg.configFile."mcp/mcp.json".source;
-  };
+let
+  jsonFormat = pkgs.formats.json { };
+  mcpServers = import ./mcp-servers.nix { inherit lib pkgs; };
+  extraPackages = with pkgs; [
+    ffmpeg
+    nodejs
+    yt-dlp
+  ];
 
-  programs = {
-    pi-coding-agent = {
-      enable = true;
-      context = ./AGENTS.md;
-      extraPackages = with pkgs; [
-        ffmpeg
-        nodejs
-        yt-dlp
-      ];
+  piWrapped = pkgs.symlinkJoin {
+    inherit (pkgs.pi-coding-agent) meta;
+    name = "pi-coding-agent-wrapped-${lib.getVersion pkgs.pi-coding-agent}";
+    paths = [ pkgs.pi-coding-agent ];
+    preferLocalBuild = true;
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/pi \
+        --suffix PATH : ${lib.makeBinPath extraPackages}
+    '';
+  };
+in
+lib.mkIf config.custom.development.agents.enable {
+  home-manager.users.${config.custom.mainUser}.home = {
+    packages = [ piWrapped ];
+
+    file = {
+      ".pi/agent/AGENTS.md".source = ./AGENTS.md;
+      ".pi/agent/mcp.json".source = mcpServers.linuxJson;
       # Expects `age.secrets.{gemini,deepseek}` to be declared in the host's secrets.nix.
-      models.providers = {
-        google.apiKey = "!cat ${osConfig.age.secrets.gemini.path}";
-        deepseek.apiKey = "!cat ${osConfig.age.secrets.deepseek.path}";
+      ".pi/agent/models.json".source = jsonFormat.generate "pi-models.json" {
+        providers = {
+          google.apiKey = "!cat ${config.age.secrets.gemini.path}";
+          deepseek.apiKey = "!cat ${config.age.secrets.deepseek.path}";
+        };
       };
-      settings = {
+      ".pi/agent/settings.json".source = jsonFormat.generate "pi-settings.json" {
         theme = "system";
         enableInstallTelemetry = false;
         enableAnalytics = false;

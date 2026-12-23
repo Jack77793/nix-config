@@ -1,48 +1,50 @@
-{ pkgs, ... }:
-
 {
-  programs.ncmpcpp = {
-    enable = true;
-    package = pkgs.ncmpcpp.override { visualizerSupport = true; };
-    bindings = [
-      {
-        command = "previous_column";
-        key = "h";
-      }
-      {
-        command = "scroll_down";
-        key = "j";
-      }
-      {
-        command = "scroll_up";
-        key = "k";
-      }
-      {
-        command = "next_column";
-        key = "l";
-      }
-      {
-        command = "page_up";
-        key = "ctrl-u";
-      }
-      {
-        command = "page_down";
-        key = "ctrl-d";
-      }
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+
+let
+  homeDir = config.users.users.${config.custom.mainUser}.home;
+in
+lib.mkIf config.custom.desktop.enable {
+  home-manager.users.${config.custom.mainUser} = {
+    home.packages = [
+      (pkgs.ncmpcpp.override { visualizerSupport = true; })
     ];
-    settings = {
-      clock_display_seconds = true;
-      display_volume_level = true;
-      external_editor = "nvim";
-      mpd_host = "127.0.0.1";
-      mpd_port = 6600;
-      use_console_editor = true;
-      user_interface = "alternative";
-      visualizer_data_source = "/tmp/mpd.fifo";
-      visualizer_in_stereo = true;
-      visualizer_look = "+|";
-      visualizer_output_name = "MPD FIFO";
-      visualizer_type = "spectrum";
+
+    xdg.configFile = {
+      "ncmpcpp/config".text = ''
+        clock_display_seconds=yes
+        display_volume_level=yes
+        external_editor=nvim
+        mpd_host=127.0.0.1
+        mpd_music_dir=${homeDir}/Music
+        mpd_port=6600
+        use_console_editor=yes
+        user_interface=alternative
+        visualizer_data_source=/tmp/mpd.fifo
+        visualizer_in_stereo=yes
+        visualizer_look=+|
+        visualizer_output_name=MPD FIFO
+        visualizer_type=spectrum
+      '';
+
+      "ncmpcpp/bindings".text = ''
+        def_key "h"
+          previous_column
+        def_key "j"
+          scroll_down
+        def_key "k"
+          scroll_up
+        def_key "l"
+          next_column
+        def_key "ctrl-u"
+          page_up
+        def_key "ctrl-d"
+          page_down
+      '';
     };
   };
 }
