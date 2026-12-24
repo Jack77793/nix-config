@@ -4,7 +4,7 @@
   imports = [
     ./core.nix
     ./users.nix
-    ./home-manager.nix
+    ./hjem.nix
   ]
   ++ lib.optionals (_class == "nixos") [
     ./profiles.nix

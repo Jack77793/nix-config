@@ -20,25 +20,22 @@ let
     [
       tree-sitter
     ]
-    ++ lib.optionals devEnabled (
-      with pkgs;
-      [
-        bash-language-server
-        clang-tools
-        cmake
-        fd
-        gcc
-        gnumake
-        lua-language-server
-        nixd
-        nixfmt
-        prettier
-        rust-analyzer
-        rustfmt
-        shellcheck
-        stylua
-      ]
-    );
+    ++ lib.optionals devEnabled [
+      bash-language-server
+      clang-tools
+      cmake
+      fd
+      gcc
+      gnumake
+      lua-language-server
+      nixd
+      nixfmt
+      prettier
+      rust-analyzer
+      rustfmt
+      shellcheck
+      stylua
+    ];
 
   wrappedNeovim = pkgs.wrapNeovimUnstable pkgs.neovim-unwrapped {
     luaRcContent =
@@ -102,18 +99,15 @@ let
         (mkLuaPlugin toggleterm-nvim "toggleterm.lua")
         (mkLuaPlugin vim-illuminate "illuminate.lua")
       ]
-      ++ lib.optionals devEnabled (
-        with pkgs.vimPlugins;
-        [
-          (mkLuaPlugin conform-nvim "conform.lua")
-          cmp-nvim-lsp # required by cmp
-          (mkLuaPlugin nvim-lilypond-suite "nvls.lua")
-          (mkLuaPlugin nvim-lspconfig "lsp.lua")
-          (mkLuaPlugin telescope-nvim "telescope.lua")
-          plenary-nvim # required by telescope
-          telescope-fzf-native-nvim # required by telescope
-        ]
-      );
+      ++ lib.optionals devEnabled [
+        (mkLuaPlugin conform-nvim "conform.lua")
+        cmp-nvim-lsp # required by cmp
+        (mkLuaPlugin nvim-lilypond-suite "nvls.lua")
+        (mkLuaPlugin nvim-lspconfig "lsp.lua")
+        (mkLuaPlugin telescope-nvim "telescope.lua")
+        plenary-nvim # required by telescope
+        telescope-fzf-native-nvim # required by telescope
+      ];
     viAlias = true;
     vimAlias = true;
     waylandSupport = _class == "nixos";
@@ -133,38 +127,36 @@ let
     exec ${wrappedNeovim}/bin/nvim -d "$@"
   '';
 in
-lib.mkMerge [
-  {
-    custom.development.python.extraPackages =
-      ps:
-      lib.optionals devEnabled (
-        with ps;
-        [
-          black
-          flake8
-          isort
-          python-lsp-server
-          rope
-        ]
-      );
+{
+  custom.development.python.extraPackages =
+    ps:
+    lib.optionals devEnabled (
+      with ps;
+      [
+        black
+        flake8
+        isort
+        python-lsp-server
+        rope
+      ]
+    );
 
-    home-manager.users.${config.custom.mainUser}.home = {
-      packages = [
-        wrappedNeovim
-        vimdiffWrapper
-      ];
-      sessionVariables = {
-        EDITOR = "nvim";
-        VISUAL = "nvim";
-      };
+  hjem.users.${config.custom.mainUser} = {
+    packages = [
+      wrappedNeovim
+      vimdiffWrapper
+    ];
+    environment.sessionVariables = {
+      EDITOR = "nvim";
+      VISUAL = "nvim";
     };
-  }
-  (lib.optionalAttrs (_class == "nixos") {
-    programs.neovim = {
-      enable = true;
-      defaultEditor = true;
-      viAlias = true;
-      vimAlias = true;
-    };
-  })
-]
+  };
+}
+// lib.optionalAttrs (_class == "nixos") {
+  programs.neovim = {
+    enable = true;
+    defaultEditor = true;
+    viAlias = true;
+    vimAlias = true;
+  };
+}

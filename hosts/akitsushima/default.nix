@@ -32,9 +32,9 @@ in
     development.python.enable = true;
     development.uv.enable = true;
     security.agenix.enable = true;
-
-    stateVersion = "26.11";
   };
+
+  system.stateVersion = "26.11";
 
   boot.lanzaboote.enable = true;
 

@@ -6,13 +6,15 @@
   ...
 }:
 
+let
+  mcpServers = import ./mcp-servers.nix { inherit lib pkgs; };
+in
 {
   imports = [
     ./antigravity.nix
   ]
   ++ lib.optionals (_class == "nixos") [
     ./codex.nix
-    ./mcp.nix
     ./pi.nix
   ];
 
@@ -26,10 +28,11 @@
       }
     ];
 
-    home-manager.users.${config.custom.mainUser}.home.packages =
-      lib.optionals (config.custom.development.agents.enable && _class == "nixos")
-        [
-          pkgs.bubblewrap
-        ];
+    hjem.users.${config.custom.mainUser} =
+      lib.mkIf (config.custom.development.agents.enable && _class == "nixos")
+        {
+          packages = [ pkgs.bubblewrap ];
+          xdg.config.files."mcp/mcp.json".source = mcpServers.linuxJson;
+        };
   };
 }

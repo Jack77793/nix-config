@@ -17,9 +17,9 @@
     development.enable = true;
     security.agenix.enable = true;
     virtualization.qemu.enable = true;
-
-    stateVersion = "25.11";
   };
+
+  system.stateVersion = "25.11";
 
   boot.lanzaboote.enable = true;
   networking.hostName = "Asanagi";
@@ -42,7 +42,7 @@
     }
   ];
 
-  home-manager.users.${config.custom.mainUser}.home.packages = with pkgs; [
+  hjem.users.${config.custom.mainUser}.packages = with pkgs; [
     nvtop
   ];
 }

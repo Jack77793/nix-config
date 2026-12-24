@@ -20,5 +20,5 @@ let
   };
 in
 lib.mkIf config.custom.desktop.enable {
-  home-manager.users.${config.custom.mainUser}.home.packages = [ thunderbirdPackage ];
+  hjem.users.${config.custom.mainUser}.packages = [ thunderbirdPackage ];
 }

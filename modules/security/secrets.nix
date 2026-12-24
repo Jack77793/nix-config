@@ -10,7 +10,7 @@
   options.custom.security.agenix.enable = lib.mkEnableOption "agenix";
 
   config = lib.mkIf config.custom.security.agenix.enable {
-    home-manager.users.${config.custom.mainUser}.home.packages = [
+    hjem.users.${config.custom.mainUser}.packages = [
       agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
     ];
 

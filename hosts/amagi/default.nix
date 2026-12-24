@@ -7,11 +7,9 @@
 {
   imports = [ ./hardware-configuration.nix ];
 
-  custom = {
-    profile = "headless";
+  custom.profile = "headless";
 
-    stateVersion = "26.11";
-  };
+  system.stateVersion = "26.11";
 
   boot.lanzaboote.enable = true;
 
@@ -36,11 +34,11 @@
 
   programs.proxychains.proxies.sing-box.host = "192.168.1.72";
 
-  home-manager.users.${config.custom.mainUser}.home = {
+  hjem.users.${config.custom.mainUser} = {
     packages = with pkgs; [
       frp
       zulu25
     ];
-    sessionVariables.JAVA_HOME = "${pkgs.zulu25.home}";
+    environment.sessionVariables.JAVA_HOME = "${pkgs.zulu25.home}";
   };
 }

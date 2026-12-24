@@ -19,63 +19,11 @@ let
   isZsh = shellName == "zsh";
   isBash = shellName == "bash";
   gpgEnabled = (config.custom.profile or null) != "sandbox";
-
-  mkSessionVarsSnippet = profileDir: ''
-    if [ -r "${profileDir}/etc/profile.d/hm-session-vars.sh" ]; then
-      . "${profileDir}/etc/profile.d/hm-session-vars.sh"
-    fi
-  '';
+  loadEnv = config.hjem.users.${config.custom.mainUser}.environment.loadEnv;
 
   zshrcText = ''
-    autoload -Uz compinit && compinit
-
-    HISTSIZE=10000
-    SAVEHIST=10000
     HISTFILE="${if isDarwin then "$HOME" else "$ZDOTDIR"}/.zsh_history"
-
-    setopt HIST_IGNORE_DUPS
-    setopt HIST_IGNORE_SPACE
-    setopt NO_NOMATCH
-    setopt COMPLETE_ALIASES
-    setopt AUTO_CD
-    setopt INTERACTIVE_COMMENTS
-    setopt LIST_PACKED
-    setopt MAGIC_EQUAL_SUBST
-
-    bindkey -e
-
-    alias :q='exit'
-    alias eza='eza --icons auto --git'
-    alias ls='eza'
-    alias ll='eza -lb'
-    alias la='eza -lab'
-    alias tree='eza -Ta'
     ${lib.optionalString isLinux "alias open='xdg-open'"}
-
-    mkcd() {
-      mkdir -p -- "$1" && cd -- "$1"
-    }
-
-    try_until_success() {
-      local i=1
-      while true; do
-        echo "Try $i at $(date)."
-        "$@" && break
-        (( i+=1 ))
-        echo
-      done
-    }
-
-    run_continuously() {
-      local i=1
-      while true; do
-        echo "Run $i at $(date)."
-        "$@"
-        (( i+=1 ))
-        echo
-      done
-    }
-
     ${lib.optionalString isLinux ''
       export TMUX_TMPDIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
     ''}
@@ -83,7 +31,7 @@ let
       export GPG_TTY=$TTY
     ''}
 
-    ${builtins.readFile ./config.zsh}
+    source ${./config.zsh}
 
     if [[ $options[zle] = on ]]; then
       source ${pkgs.fzf}/share/fzf/key-bindings.zsh
@@ -100,8 +48,8 @@ let
     source ${pkgs.zsh-syntax-highlighting}/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
   '';
 
-  mkBashrcText = sessionVarsSnippet: ''
-    ${sessionVarsSnippet}
+  bashrcText = ''
+    shopt -q login_shell || . "${loadEnv}"
 
     ${lib.optionalString isLinux ''
       export TMUX_TMPDIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
@@ -122,37 +70,34 @@ in
 {
   programs.zsh.enable = lib.mkDefault isZsh;
 
-  home-manager.users.${config.custom.mainUser} =
-    { config, ... }:
-    let
-      sessionVarsSnippet = mkSessionVarsSnippet config.home.profileDirectory;
-    in
-    lib.mkMerge [
-      (lib.mkIf isZsh {
-        home.file = {
+  hjem.users.${config.custom.mainUser} = {
+    files = lib.mkMerge [
+      (lib.mkIf isZsh (
+        {
           ".zshenv".text = ''
             ${lib.optionalString isLinux ''export ZDOTDIR="$HOME/.config/zsh"''}
-            ${sessionVarsSnippet}
+            . "${loadEnv}"
           '';
         }
         // lib.optionalAttrs isDarwin {
           ".zshrc".text = zshrcText;
-        };
-
-        xdg.configFile = lib.optionalAttrs isLinux {
-          "zsh/.zshrc".text = zshrcText;
-        };
-      })
+        }
+      ))
 
       (lib.mkIf isBash {
-        home.file = {
-          ".profile".text = sessionVarsSnippet;
-          ".bash_profile".text = ''
-            [[ -r "$HOME/.profile" ]] && source "$HOME/.profile"
-            [[ -r "$HOME/.bashrc" ]] && source "$HOME/.bashrc"
-          '';
-          ".bashrc".text = mkBashrcText sessionVarsSnippet;
-        };
+        ".profile".text = ''
+          . "${loadEnv}"
+        '';
+        ".bash_profile".text = ''
+          [[ -r "$HOME/.profile" ]] && source "$HOME/.profile"
+          [[ -r "$HOME/.bashrc" ]] && source "$HOME/.bashrc"
+        '';
+        ".bashrc".text = bashrcText;
       })
     ];
+
+    xdg.config.files = lib.mkIf (isZsh && isLinux) {
+      "zsh/.zshrc".text = zshrcText;
+    };
+  };
 }

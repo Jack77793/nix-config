@@ -8,23 +8,26 @@
 
 let
   gpgEnabled = (config.custom.profile or null) != "sandbox";
+  yamlFormat = pkgs.formats.yaml { };
   deltaExe = lib.getExe pkgs.delta;
   ghExe = lib.getExe pkgs.gh;
   gitLfsExe = lib.getExe pkgs.git-lfs;
 in
-lib.mkMerge [
-  # git + git-lfs + delta
-  {
-    environment.systemPackages = [ pkgs.git ];
+{
+  environment.systemPackages = [ pkgs.git ];
 
-    home-manager.users.${config.custom.mainUser} = {
-      home.packages = with pkgs; [
-        delta
-        git-lfs
-      ];
+  hjem.users.${config.custom.mainUser} = {
+    packages = with pkgs; [
+      delta
+      gh
+      git-lfs
+      gitui
+    ];
 
-      xdg.configFile."git/config".text = lib.generators.toGitINI (
-        {
+    xdg.config.files = {
+      "git/config" = {
+        generator = lib.generators.toGitINI;
+        value = {
           user = {
             name = myVars.username;
             email = myVars.useremail;
@@ -71,34 +74,23 @@ lib.mkMerge [
             format = "openpgp";
             openpgp.program = lib.getExe pkgs.gnupg;
           };
-        }
-      );
-    };
-  }
+        };
+      };
 
-  # GitHub CLI
-  {
-    home-manager.users.${config.custom.mainUser} = {
-      home.packages = [ pkgs.gh ];
+      "gh/config.yml" = {
+        generator = yamlFormat.generate "gh-config.yml";
+        value = {
+          version = "1";
+          git_protocol = "ssh";
+          prompt = "enabled";
+          editor = "nvim";
+        };
+      };
 
-      xdg.configFile = {
-        "gh/config.yml".text = ''
-          version: "1"
-          git_protocol: ssh
-          prompt: enabled
-          editor: nvim
-        '';
-
-        "gh/hosts.yml".text = ''
-          github.com:
-            user: ${myVars.username}
-        '';
+      "gh/hosts.yml" = {
+        generator = yamlFormat.generate "gh-hosts.yml";
+        value."github.com".user = myVars.username;
       };
     };
-  }
-
-  # gitui
-  {
-    home-manager.users.${config.custom.mainUser}.home.packages = [ pkgs.gitui ];
-  }
-]
+  };
+}

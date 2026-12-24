@@ -7,7 +7,7 @@
 }:
 
 {
-  home-manager.users.${config.custom.mainUser}.home.packages =
+  hjem.users.${config.custom.mainUser}.packages =
     with pkgs;
     [
       duf

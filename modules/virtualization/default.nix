@@ -37,7 +37,7 @@
     })
 
     (lib.mkIf config.custom.virtualization.qemu.enable {
-      home-manager.users.${config.custom.mainUser}.home.packages = with pkgs; [
+      hjem.users.${config.custom.mainUser}.packages = with pkgs; [
         qemu_kvm
       ];
     })

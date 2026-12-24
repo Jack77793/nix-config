@@ -8,37 +8,48 @@
 let
   homeDir = config.users.users.${config.custom.mainUser}.home;
   isGnome = config.custom.desktop.gui == "gnome";
+  keyValueFormat = pkgs.formats.keyValue { };
 
-  iniFormat = pkgs.formats.ini {
-    listToValue = lib.concatStringsSep ";";
+  userDirNames = {
+    DESKTOP = "Desktop";
+    DOCUMENTS = "Documents";
+    DOWNLOAD = "Downloads";
+    MUSIC = "Music";
+    PICTURES = "Pictures";
+    PROJECTS = "Projects";
+    PUBLICSHARE = "Public";
+    TEMPLATES = "Templates";
+    VIDEOS = "Videos";
   };
 
-  userDirs = {
-    XDG_DESKTOP_DIR = "${homeDir}/Desktop";
-    XDG_DOCUMENTS_DIR = "${homeDir}/Documents";
-    XDG_DOWNLOAD_DIR = "${homeDir}/Downloads";
-    XDG_MUSIC_DIR = "${homeDir}/Music";
-    XDG_PICTURES_DIR = "${homeDir}/Pictures";
-    XDG_PROJECTS_DIR = "${homeDir}/Projects";
-    XDG_PUBLICSHARE_DIR = "${homeDir}/Public";
-    XDG_TEMPLATES_DIR = "${homeDir}/Templates";
-    XDG_VIDEOS_DIR = "${homeDir}/Videos";
-  };
+  userDirs = lib.mapAttrs' (
+    key: dir: lib.nameValuePair "XDG_${key}_DIR" "${homeDir}/${dir}"
+  ) userDirNames;
 in
 lib.mkIf config.custom.desktop.enable {
   xdg.portal.xdgOpenUsePortal = true;
 
-  home-manager.users.${config.custom.mainUser} = lib.mkMerge [
-    # MIME associations
-    {
-      xdg.configFile."mimeapps.list".source = iniFormat.generate "mimeapps.list" {
-        "Added Associations" = {
+  hjem.users.${config.custom.mainUser} = {
+    packages = with pkgs; [
+      xdg-terminal-exec
+      xdg-user-dirs
+    ];
+
+    environment.sessionVariables = userDirs;
+
+    files = lib.genAttrs (lib.attrValues userDirNames) (_: {
+      type = "directory";
+    });
+
+    xdg = {
+      mime-apps = {
+        added-associations = {
           "text/*" = "nvim.desktop";
         }
         // lib.optionalAttrs isGnome {
           "audio/midi" = "org.gnome.Decibels.desktop";
         };
-        "Default Applications" = {
+        default-applications = {
           "text/*" = "nvim.desktop";
           "video/*" = "mpv.desktop";
 
@@ -65,26 +76,18 @@ lib.mkIf config.custom.desktop.enable {
           "text/x-bibtex" = "org.gnome.World.Citations.desktop";
         };
       };
-    }
 
-    # Default terminal
-    {
-      home.packages = [ pkgs.xdg-terminal-exec ];
-      xdg.configFile."xdg-terminals.list".text = "com.mitchellh.ghostty.desktop\n";
-    }
-
-    # XDG user directories
-    {
-      home = {
-        packages = [ pkgs.xdg-user-dirs ];
-        sessionVariables = userDirs;
+      config.files = {
+        "xdg-terminals.list".text = "com.mitchellh.ghostty.desktop\n";
+        "user-dirs.conf" = {
+          generator = keyValueFormat.generate "user-dirs.conf";
+          value.enabled = "False";
+        };
+        "user-dirs.dirs" = {
+          generator = keyValueFormat.generate "user-dirs.dirs";
+          value = lib.mapAttrs (_: value: ''"${value}"'') userDirs;
+        };
       };
-      xdg.configFile = {
-        "user-dirs.conf".text = "enabled=False\n";
-        "user-dirs.dirs".text = lib.generators.toKeyValue { } (
-          lib.mapAttrs (_: value: ''"${value}"'') userDirs
-        );
-      };
-    }
-  ];
+    };
+  };
 }

@@ -8,6 +8,8 @@
 
 let
   homeDir = config.users.users.${config.custom.mainUser}.home;
+  pnpmHome = "${homeDir}/.local/share/pnpm";
+  isSandboxDev = config.custom.development.enable && (config.custom.profile or null) == "sandbox";
 in
 {
   imports = [
@@ -28,34 +30,42 @@ in
     };
   };
 
-  config = lib.mkMerge [
-    (lib.mkIf (config.custom.development.enable && (config.custom.profile or null) == "sandbox") {
-      home-manager.users.${config.custom.mainUser}.home = {
-        packages = with pkgs; [
-          curl
-          openssh
-          nodejs
-          pnpm
-          gcc
-          cmake
-          pkg-config
-        ];
-        sessionVariables = {
-          TERM = "xterm-256color";
-          JITI_FS_CACHE = "${homeDir}/.cache/jiti";
-          npm_config_cache = "${homeDir}/.cache/npm";
-          PNPM_HOME = "${homeDir}/.local/share/pnpm";
-        };
-        sessionPath = [ "${homeDir}/.local/share/pnpm" ];
+  config = {
+    hjem.users.${config.custom.mainUser} = lib.mkIf isSandboxDev {
+      packages = with pkgs; [
+        curl
+        openssh
+        nodejs
+        pnpm
+        gcc
+        cmake
+        pkg-config
+      ];
+      environment.sessionVariables = {
+        TERM = "xterm-256color";
+        JITI_FS_CACHE = "${homeDir}/.cache/jiti";
+        npm_config_cache = "${homeDir}/.cache/npm";
+        PNPM_HOME = pnpmHome;
       };
-    })
-    (lib.optionalAttrs (_class == "nixos") {
-      custom.development.python.extraPackages = lib.mkAfter (
-        ps:
-        lib.optionals (config.custom.development.enable && config.custom.desktop.enable) [
+    };
+
+    custom.development.python.extraPackages = lib.mkAfter (
+      ps:
+      lib.optionals
+        (_class == "nixos" && config.custom.development.enable && config.custom.desktop.enable)
+        [
           ps.secretstorage
         ]
-      );
-    })
-  ];
+    );
+  }
+  // lib.optionalAttrs (_class == "nixos") {
+    environment.extraInit = lib.mkIf isSandboxDev ''
+      if [ "$HOME" = "${homeDir}" ]; then
+        case ":$PATH:" in
+          *":${pnpmHome}:"*) ;;
+          *) export PATH="${pnpmHome}:$PATH" ;;
+        esac
+      fi
+    '';
+  };
 }

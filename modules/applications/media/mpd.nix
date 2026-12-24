@@ -35,19 +35,20 @@ let
     }
   '';
 in
-lib.mkIf config.custom.desktop.enable (
-  lib.mkMerge [
-    # MPD
-    {
-      home-manager.users.${config.custom.mainUser}.home = {
-        packages = [ pkgs.mpd ];
-        sessionVariables = {
-          MPD_HOST = "127.0.0.1";
-          MPD_PORT = "6600";
-        };
-      };
+lib.mkIf config.custom.desktop.enable {
+  hjem.users.${config.custom.mainUser} = {
+    packages = with pkgs; [
+      mpd
+      mpd-mpris
+    ];
 
-      systemd.user.services.mpd = {
+    environment.sessionVariables = {
+      MPD_HOST = "127.0.0.1";
+      MPD_PORT = "6600";
+    };
+
+    systemd.services = {
+      mpd = {
         description = "Music Player Daemon";
         after = [
           "network.target"
@@ -60,13 +61,8 @@ lib.mkIf config.custom.desktop.enable (
           ExecStart = "${lib.getExe pkgs.mpd} --no-daemon ${mpdConf}";
         };
       };
-    }
 
-    # mpd-mpris
-    {
-      home-manager.users.${config.custom.mainUser}.home.packages = [ pkgs.mpd-mpris ];
-
-      systemd.user.services.mpd-mpris = {
+      mpd-mpris = {
         description = "mpd-mpris: An implementation of the MPRIS protocol for MPD";
         after = [ "mpd.service" ];
         requires = [ "mpd.service" ];
@@ -79,6 +75,6 @@ lib.mkIf config.custom.desktop.enable (
           ExecStart = "${lib.getExe pkgs.mpd-mpris} -no-instance";
         };
       };
-    }
-  ]
-)
+    };
+  };
+}

@@ -44,7 +44,11 @@ let
   };
 in
 {
-  inherit linux darwin;
+  inherit linux;
+
+  darwinJson = jsonFormat.generate "mcp-darwin.json" {
+    mcpServers = darwin;
+  };
 
   linuxJson = jsonFormat.generate "mcp.json" {
     mcpServers = lib.mapAttrs (_: server: server // { type = "stdio"; }) linux;

@@ -6,36 +6,10 @@
   ...
 }:
 
-let
-  defaultFonts = {
-    emoji = [ "Noto Color Emoji" ];
-    monospace = [
-      "Sarasa Fixed SC"
-      "Sarasa Fixed TC"
-      "Sarasa Fixed J"
-      "Sarasa Fixed K"
-      "IosevkaTerm Nerd Font"
-    ];
-    sansSerif = [
-      "Sarasa Fixed SC"
-      "Sarasa Fixed TC"
-      "Sarasa Fixed J"
-      "Sarasa Fixed K"
-      "Noto Sans"
-    ];
-    serif = [
-      "Noto Serif CJK SC"
-      "Noto Serif CJK TC"
-      "Noto Serif CJK JP"
-      "Noto Serif CJK KR"
-      "Noto Serif"
-    ];
-  };
-in
 lib.mkIf config.custom.desktop.enable (
-  lib.mkMerge [
-    {
-      fonts.packages =
+  {
+    fonts = {
+      packages =
         with pkgs;
         [
           corefonts
@@ -61,27 +35,49 @@ lib.mkIf config.custom.desktop.enable (
           source-han-serif
         ];
     }
-    (lib.optionalAttrs (_class == "nixos") {
-      fonts = {
-        enableDefaultPackages = false;
-        fontDir.enable = true;
-        fontconfig = {
-          inherit defaultFonts;
-          enable = true;
+    // lib.optionalAttrs (_class == "nixos") {
+      enableDefaultPackages = false;
+      fontDir.enable = true;
+      fontconfig = {
+        enable = true;
+        defaultFonts = {
+          emoji = [ "Noto Color Emoji" ];
+          monospace = [
+            "Sarasa Fixed SC"
+            "Sarasa Fixed TC"
+            "Sarasa Fixed J"
+            "Sarasa Fixed K"
+            "IosevkaTerm Nerd Font"
+          ];
+          sansSerif = [
+            "Sarasa Fixed SC"
+            "Sarasa Fixed TC"
+            "Sarasa Fixed J"
+            "Sarasa Fixed K"
+            "Noto Sans"
+          ];
+          serif = [
+            "Noto Serif CJK SC"
+            "Noto Serif CJK TC"
+            "Noto Serif CJK JP"
+            "Noto Serif CJK KR"
+            "Noto Serif"
+          ];
         };
       };
-
-      home-manager.users.${config.custom.mainUser}.xdg.configFile = {
-        "fontconfig/conf.d/80-mappings.conf".source = ./config/mappings.conf;
-        "fontconfig/conf.d/75-steam.conf" = lib.mkIf config.custom.applications.gaming.enable {
-          source = ./config/steam.conf;
-        };
+    };
+  }
+  // lib.optionalAttrs (_class == "nixos") {
+    hjem.users.${config.custom.mainUser}.xdg.config.files = {
+      "fontconfig/conf.d/80-mappings.conf".source = ./config/mappings.conf;
+      "fontconfig/conf.d/75-steam.conf" = lib.mkIf config.custom.applications.gaming.enable {
+        source = ./config/steam.conf;
       };
-    })
-    (lib.optionalAttrs (_class == "darwin") {
-      system.activationScripts.fonts.text = lib.mkAfter ''
-        ${pkgs.coreutils}/bin/touch -c "/Library/Fonts/Nix Fonts"
-      '';
-    })
-  ]
+    };
+  }
+  // lib.optionalAttrs (_class == "darwin") {
+    system.activationScripts.fonts.text = lib.mkAfter ''
+      ${pkgs.coreutils}/bin/touch -c "/Library/Fonts/Nix Fonts"
+    '';
+  }
 )

@@ -16,15 +16,16 @@
     ./secrets.nix
   ];
 
-  config = lib.mkMerge [
-    (lib.mkIf (_class == "nixos" && config.custom.desktop.enable) {
-      home-manager.users.${config.custom.mainUser}.home.packages = with pkgs; [
-        gcr_4
-        seahorse
-      ];
-    })
-    (lib.optionalAttrs (_class == "darwin") {
-      security.pam.services.sudo_local.touchIdAuth = true;
-    })
-  ];
+  config =
+    if _class == "darwin" then
+      {
+        security.pam.services.sudo_local.touchIdAuth = true;
+      }
+    else
+      lib.mkIf config.custom.desktop.enable {
+        hjem.users.${config.custom.mainUser}.packages = with pkgs; [
+          gcr_4
+          seahorse
+        ];
+      };
 }

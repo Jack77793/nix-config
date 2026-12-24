@@ -11,10 +11,10 @@ let
   shellPath = if lib.isDerivation shell then "${shell}${shell.shellPath}" else shell;
 in
 {
-  home-manager.users.${config.custom.mainUser} = {
-    home.packages = [ pkgs.tmux ];
+  hjem.users.${config.custom.mainUser} = {
+    packages = [ pkgs.tmux ];
 
-    xdg.configFile."tmux/tmux.conf".text = ''
+    xdg.config.files."tmux/tmux.conf".text = ''
       set  -g default-shell "${shellPath}"
       ${builtins.readFile ./tmux.conf}
     '';

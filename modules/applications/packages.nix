@@ -13,7 +13,7 @@ let
     && builtins.elem pkgs.vpl-gpu-rt (config.hardware.graphics.extraPackages or [ ]);
 in
 lib.mkIf config.custom.desktop.enable {
-  home-manager.users.${config.custom.mainUser}.home.packages =
+  hjem.users.${config.custom.mainUser}.packages =
     with pkgs;
     [
       android-tools

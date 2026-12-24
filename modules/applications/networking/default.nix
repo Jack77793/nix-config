@@ -16,23 +16,17 @@
     ./qbittorrent.nix
   ];
 
-  config = lib.mkIf config.custom.desktop.enable (
-    lib.mkMerge [
-      # rclone
-      {
-        home-manager.users.${config.custom.mainUser}.home.packages = [ pkgs.rclone ];
-      }
+  config = lib.mkIf config.custom.desktop.enable {
+    hjem.users.${config.custom.mainUser} = {
+      packages = with pkgs; [
+        rclone
+        yt-dlp
+      ];
 
-      # yt-dlp
-      {
-        home-manager.users.${config.custom.mainUser} = {
-          home.packages = [ pkgs.yt-dlp ];
-          xdg.configFile."yt-dlp/config".text = ''
-            --downloader aria2c
-            --downloader-args aria2c:'-c -x16 -s16 -k1M'
-          '';
-        };
-      }
-    ]
-  );
+      xdg.config.files."yt-dlp/config".text = ''
+        --downloader aria2c
+        --downloader-args aria2c:'-c -x16 -s16 -k1M'
+      '';
+    };
+  };
 }

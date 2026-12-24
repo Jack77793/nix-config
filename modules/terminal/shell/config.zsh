@@ -1,3 +1,50 @@
+autoload -Uz compinit && compinit
+
+HISTSIZE=10000
+SAVEHIST=10000
+
+setopt HIST_IGNORE_DUPS
+setopt HIST_IGNORE_SPACE
+setopt NO_NOMATCH
+setopt COMPLETE_ALIASES
+setopt AUTO_CD
+setopt INTERACTIVE_COMMENTS
+setopt LIST_PACKED
+setopt MAGIC_EQUAL_SUBST
+
+bindkey -e
+
+alias :q='exit'
+alias eza='eza --icons auto --git'
+alias ls='eza'
+alias ll='eza -lb'
+alias la='eza -lab'
+alias tree='eza -Ta'
+
+mkcd() {
+    mkdir -p -- "$1" && cd -- "$1"
+}
+
+try_until_success() {
+    local i=1
+    while true; do
+        echo "Try $i at $(date)."
+        "$@" && break
+        (( i+=1 ))
+        echo
+    done
+}
+
+run_continuously() {
+    local i=1
+    while true; do
+        echo "Run $i at $(date)."
+        "$@"
+        (( i+=1 ))
+        echo
+    done
+}
+
 export NEWLINE=$'\n'
 export PROMPT="$NEWLINE%B%F{magenta}#%b%f %B%F{blue}%n%b%f @ %B%F{green}%m%b%f in %B%F{yellow}%~%b%f [%*] %B%F{red}%(?..%?)%b%f$NEWLINE%B%F{red}%#%b%f "
 

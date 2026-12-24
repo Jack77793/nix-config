@@ -6,8 +6,6 @@
 }:
 
 let
-  jsonFormat = pkgs.formats.json { };
-
   chromiumArgs = [
     "--ozone-platform=wayland"
     "--enable-wayland-ime"
@@ -22,38 +20,34 @@ let
     commandLineArgs = lib.concatStringsSep " " chromiumArgs;
   };
 in
-lib.mkIf config.custom.desktop.enable (
-  lib.mkMerge [
-    # Chromium + KeePassXC native messaging host
-    {
-      home-manager.users.${config.custom.mainUser} = {
-        home.packages = [ chromiumPackage ];
-        xdg.configFile."chromium/NativeMessagingHosts/org.keepassxc.keepassxc_browser.json".source =
-          jsonFormat.generate "org.keepassxc.keepassxc_browser.json"
-            {
-              name = "org.keepassxc.keepassxc_browser";
-              description = "KeePassXC integration with native messaging support";
-              path = "${pkgs.keepassxc}/bin/keepassxc-proxy";
-              type = "stdio";
-              allowed_origins = [
-                "chrome-extension://oboonakemofpalcgghocfoadofidjkkk/"
-              ];
-            };
-      };
-    }
+lib.mkIf config.custom.desktop.enable {
+  services.psd.enable = true;
 
-    # Profile-sync-daemon
-    {
-      services.psd.enable = true;
+  hjem.users.${config.custom.mainUser} = {
+    packages = [
+      chromiumPackage
+      pkgs.profile-sync-daemon
+    ];
 
-      home-manager.users.${config.custom.mainUser} = {
-        home.packages = [ pkgs.profile-sync-daemon ];
-        xdg.configFile."psd/psd.conf".text = ''
-          BROWSERS=(chromium)
-          USE_BACKUP="yes"
-          BACKUP_LIMIT=3
-        '';
+    xdg.config.files = {
+      "chromium/NativeMessagingHosts/org.keepassxc.keepassxc_browser.json" = {
+        generator = (pkgs.formats.json { }).generate "org.keepassxc.keepassxc_browser.json";
+        value = {
+          name = "org.keepassxc.keepassxc_browser";
+          description = "KeePassXC integration with native messaging support";
+          path = "${pkgs.keepassxc}/bin/keepassxc-proxy";
+          type = "stdio";
+          allowed_origins = [
+            "chrome-extension://oboonakemofpalcgghocfoadofidjkkk/"
+          ];
+        };
       };
-    }
-  ]
-)
+
+      "psd/psd.conf".text = ''
+        BROWSERS=(chromium)
+        USE_BACKUP="yes"
+        BACKUP_LIMIT=3
+      '';
+    };
+  };
+}

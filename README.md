@@ -13,7 +13,7 @@ A personal Nix flake for NixOS and macOS (nix-darwin).
 ├── hosts/                 # Per-machine configurations
 ├── modules/
 │   ├── default.nix        # Explicit imports of feature domains
-│   ├── base/              # External modules, users, Home Manager and profile defaults
+│   ├── base/              # External modules, users, Hjem and profile defaults
 │   ├── platform/          # Boot, hardware, storage, locale and Nix settings
 │   ├── networking/        # Network backends and services
 │   ├── security/          # Secrets, fingerprint authentication, GPG and KeePassXC

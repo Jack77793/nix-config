@@ -15,8 +15,9 @@
     development.enable = true;
     development.agents.enable = true;
     security.agenix.enable = true;
-    stateVersion = "26.05";
   };
+
+  system.stateVersion = "26.05";
 
   networking = {
     hostName = "Asuka";
@@ -39,8 +40,6 @@
     ];
   };
   security.sudo.wheelNeedsPassword = true;
-
-  home-manager.enableLegacyProfileManagement = false;
 
   nix.nixPath = [ "nixpkgs=${pkgs.path}" ];
 
