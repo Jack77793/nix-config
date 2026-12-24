@@ -7,7 +7,7 @@
 {
   imports = [
     ./documents.nix
-    ./gaming
+    ./gaming.nix
     ./media
     ./networking
     ./packages.nix

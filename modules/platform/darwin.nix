@@ -1,9 +1,9 @@
-{ config, lib, ... }:
+{ config, ... }:
 
-lib.mkIf config.custom.hostDefaults.enable {
+{
   networking = {
-    computerName = "${config.networking.hostName}";
-    localHostName = "${config.networking.hostName}";
+    computerName = config.networking.hostName;
+    localHostName = config.networking.hostName;
     applicationFirewall = {
       enable = true;
       enableStealthMode = true;

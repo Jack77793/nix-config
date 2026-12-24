@@ -5,12 +5,15 @@
   ...
 }:
 
+let
+  isHost = config.custom.profile != "sandbox";
+in
 lib.mkMerge [
   {
     assertions = [
       {
-        assertion = !config.boot.lanzaboote.enable || config.custom.hostDefaults.enable;
-        message = "boot.lanzaboote.enable requires custom.hostDefaults.enable.";
+        assertion = !config.boot.lanzaboote.enable || isHost;
+        message = "boot.lanzaboote.enable is not supported with the sandbox profile.";
       }
     ];
 
@@ -23,43 +26,39 @@ lib.mkMerge [
     };
   }
 
-  (lib.mkIf config.custom.hostDefaults.enable (
-    lib.mkMerge [
+  (lib.mkIf isHost {
+    boot.loader = {
+      systemd-boot = {
+        configurationLimit = 12;
+        consoleMode = "max";
+      };
+      timeout = 5;
+    };
+
+    console = {
+      font = "Lat2-Terminus16";
+      keyMap = "us";
+      # useXkbConfig = true; # use xkb.options in tty.
+    };
+  })
+
+  (lib.mkIf (isHost && config.boot.lanzaboote.enable) {
+    environment.systemPackages = [ pkgs.sbctl ];
+
+    boot = {
+      # Lanzaboote replaces systemd-boot while reusing EFI settings.
+      loader.systemd-boot.enable = lib.mkForce false;
+
+      lanzaboote = {
+        pkiBundle = "/var/lib/sbctl";
+      };
+    };
+
+    preservation.preserveAt."/nix/persist".directories = [
       {
-        boot.loader = {
-          systemd-boot = {
-            configurationLimit = 12;
-            consoleMode = "max";
-          };
-          timeout = 5;
-        };
-
-        console = {
-          font = "Lat2-Terminus16";
-          keyMap = "us";
-          # useXkbConfig = true; # use xkb.options in tty.
-        };
+        directory = "/var/lib/sbctl";
+        mode = "0700";
       }
-
-      (lib.mkIf config.boot.lanzaboote.enable {
-        environment.systemPackages = [ pkgs.sbctl ];
-
-        boot = {
-          # Lanzaboote replaces systemd-boot while reusing EFI settings.
-          loader.systemd-boot.enable = lib.mkForce false;
-
-          lanzaboote = {
-            pkiBundle = "/var/lib/sbctl";
-          };
-        };
-
-        preservation.preserveAt."/nix/persist".directories = [
-          {
-            directory = "/var/lib/sbctl";
-            mode = "0700";
-          }
-        ];
-      })
-    ]
-  ))
+    ];
+  })
 ]

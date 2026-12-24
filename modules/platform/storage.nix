@@ -36,7 +36,7 @@ lib.mkMerge [
 
     systemd.suppressedSystemUnits = [ "systemd-machine-id-commit.service" ];
   }
-  (lib.mkIf config.custom.hostDefaults.enable {
+  (lib.mkIf (config.custom.profile != "sandbox") {
     services = {
       btrfs.autoScrub = {
         enable = true;

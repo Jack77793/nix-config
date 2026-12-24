@@ -12,13 +12,11 @@ let
   isDarwin = _class == "darwin";
   isLinux = _class == "nixos";
 
-  shell = if isDarwin then pkgs.zsh else config.users.users.${config.custom.mainUser}.shell;
-  shellPath = if lib.isDerivation shell then "${shell}${shell.shellPath}" else shell;
-  shellName = builtins.baseNameOf shellPath;
+  shellName = builtins.baseNameOf config.custom.shellPath;
 
   isZsh = shellName == "zsh";
   isBash = shellName == "bash";
-  gpgEnabled = (config.custom.profile or null) != "sandbox";
+  gpgEnabled = isDarwin || config.custom.profile != "sandbox";
   loadEnv = config.hjem.users.${config.custom.mainUser}.environment.loadEnv;
 
   zshrcText = ''

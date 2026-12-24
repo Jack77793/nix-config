@@ -6,7 +6,7 @@
 }:
 
 lib.mkMerge [
-  (lib.mkIf config.custom.hostDefaults.enable {
+  (lib.mkIf (config.custom.profile != "sandbox") {
     programs.proxychains = {
       enable = true;
       package = pkgs.proxychains-ng;

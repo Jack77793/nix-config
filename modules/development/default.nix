@@ -9,7 +9,8 @@
 let
   homeDir = config.users.users.${config.custom.mainUser}.home;
   pnpmHome = "${homeDir}/.local/share/pnpm";
-  isSandboxDev = config.custom.development.enable && (config.custom.profile or null) == "sandbox";
+  isSandboxDev =
+    _class == "nixos" && config.custom.development.enable && config.custom.profile == "sandbox";
 in
 {
   imports = [

@@ -6,7 +6,7 @@
   ...
 }:
 
-lib.mkIf ((config.custom.profile or null) != "sandbox") (
+lib.mkIf (_class == "darwin" || config.custom.profile != "sandbox") (
   if _class == "nixos" then
     {
       programs.gnupg.agent = {

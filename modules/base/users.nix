@@ -13,6 +13,16 @@
       type = lib.types.nonEmptyStr;
       description = "The primary user whose Hjem configuration is managed";
     };
+    shellPath = lib.mkOption {
+      type = lib.types.nonEmptyStr;
+      readOnly = true;
+      default =
+        let
+          shell = if _class == "darwin" then pkgs.zsh else config.users.users.${config.custom.mainUser}.shell;
+        in
+        if lib.isDerivation shell then "${shell}${shell.shellPath}" else shell;
+      description = "Resolved login shell path for the primary user";
+    };
   }
   // lib.optionalAttrs (_class == "nixos") {
     defaultUser.enable = lib.mkEnableOption "default user";

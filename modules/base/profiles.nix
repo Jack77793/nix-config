@@ -34,9 +34,5 @@
       # Priority 900 overrides the `balanced` mkDefault in modules/platform/hardware.nix.
       services.tuned.ppdSettings.main.default = lib.mkOverride 900 "throughput-performance";
     })
-
-    (lib.mkIf (config.custom.profile == "sandbox") {
-      custom.hostDefaults.enable = lib.mkDefault false;
-    })
   ];
 }

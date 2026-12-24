@@ -1,6 +1,6 @@
 { config, lib, ... }:
 
-lib.mkIf config.custom.hostDefaults.enable {
+lib.mkIf (config.custom.profile != "sandbox") {
   services = {
     fwupd.enable = true;
 

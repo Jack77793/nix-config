@@ -31,7 +31,7 @@
       zip
       zstd
     ]
-    ++ lib.optionals (_class == "nixos" && config.custom.hostDefaults.enable) [
+    ++ lib.optionals (_class == "nixos" && config.custom.profile != "sandbox") [
       alsa-utils
       lm_sensors
       net-tools

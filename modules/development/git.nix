@@ -3,11 +3,12 @@
   lib,
   myVars,
   pkgs,
+  _class,
   ...
 }:
 
 let
-  gpgEnabled = (config.custom.profile or null) != "sandbox";
+  gpgEnabled = _class == "darwin" || config.custom.profile != "sandbox";
   yamlFormat = pkgs.formats.yaml { };
   deltaExe = lib.getExe pkgs.delta;
   ghExe = lib.getExe pkgs.gh;
