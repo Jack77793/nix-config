@@ -3,17 +3,15 @@
   lib,
   agenix,
   pkgs,
+  _class,
   ...
 }:
 
 {
-  options.custom.security.agenix.enable = lib.mkEnableOption "agenix";
-
-  config = lib.mkIf config.custom.security.agenix.enable {
-    hjem.users.${config.custom.mainUser}.packages = [
-      agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
-    ];
-
-    age.identityPaths = [ "/nix/persist/etc/ssh/ssh_host_ed25519_key" ];
-  };
+  hjem.users.${config.custom.mainUser}.packages = [
+    agenix.packages.${pkgs.stdenv.hostPlatform.system}.default
+  ];
+}
+// lib.optionalAttrs (_class == "nixos") {
+  age.identityPaths = lib.mkDefault [ "/nix/persist/etc/ssh/ssh_host_ed25519_key" ];
 }

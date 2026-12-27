@@ -31,7 +31,6 @@ in
 
     development.python.enable = true;
     development.uv.enable = true;
-    security.agenix.enable = true;
   };
 
   system.stateVersion = "26.11";

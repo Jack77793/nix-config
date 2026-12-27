@@ -14,7 +14,6 @@
     profile = "sandbox";
     development.enable = true;
     development.agents.enable = true;
-    security.agenix.enable = true;
   };
 
   system.stateVersion = "26.05";

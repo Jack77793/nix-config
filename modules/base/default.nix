@@ -11,10 +11,10 @@
   imports = [
     ./users.nix
     ./hjem.nix
+    (if _class == "nixos" then agenix.nixosModules.default else agenix.darwinModules.default)
   ]
   ++ lib.optionals (_class == "nixos") [
     ./profiles.nix
-    agenix.nixosModules.default
     preservation.nixosModules.preservation
     lanzaboote.nixosModules.lanzaboote
   ];

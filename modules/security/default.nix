@@ -9,10 +9,10 @@
 {
   imports = [
     ./gpg.nix
+    ./secrets.nix
   ]
   ++ lib.optionals (_class == "nixos") [
     ./keepassxc.nix
-    ./secrets.nix
   ];
 
   config =
