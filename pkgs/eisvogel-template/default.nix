@@ -9,13 +9,13 @@ stdenvNoCC.mkDerivation {
 
   src = fetchzip {
     url = "https://github.com/Wandmalfarbe/pandoc-latex-template/releases/download/v${version}/Eisvogel-${version}.tar.gz";
-    stripRoot = true;
-    hash = "sha256-s3jTvLlBuHnU2PJdU9xmW7BGfDd8LSB+nHEzg1R/yw8=";
+    stripRoot = false;
+    hash = "sha256-rRfK4gwVr0NAHYxEJ70CgRKz7h52PF7nBKZie//hh7g=";
   };
 
   installPhase = ''
     mkdir -p $out/share/
-    cp Eisvogel-${version}/eisvogel.latex $out/share/
-    cp Eisvogel-${version}/eisvogel.beamer $out/share/
+    cp eisvogel.latex $out/share/
+    cp eisvogel.beamer $out/share/
   '';
 }
