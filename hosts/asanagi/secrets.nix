@@ -6,8 +6,8 @@
 
 {
   age.secrets = {
-    "sing-box.json" = {
-      file = "${mySecrets}/sing-box.json.age";
+    "sing-box-tun.json" = {
+      file = "${mySecrets}/sing-box-tun.json.age";
       path = "/etc/sing-box/config.json";
     };
     "chromium" = {
@@ -20,10 +20,6 @@
       file = "${mySecrets}/gemini.age";
       mode = "0400";
       owner = config.custom.mainUser;
-    };
-    "config.dae" = {
-      file = "${mySecrets}/config.dae.age";
-      mode = "0400";
     };
     "deepseek" = {
       file = "${mySecrets}/deepseek.age";

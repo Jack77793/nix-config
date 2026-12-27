@@ -15,6 +15,10 @@
 
     applications.gaming.enable = true;
     development.enable = true;
+    networking.sing-box = {
+      enable = true;
+      tun.enable = true;
+    };
     virtualization.qemu.enable = true;
   };
 
@@ -24,9 +28,7 @@
   networking.hostName = "Asanagi";
 
   services = {
-    dae.enable = true;
     fprintd.enable = true;
-    sing-box.enable = true;
     tailscale.enable = true;
   };
 

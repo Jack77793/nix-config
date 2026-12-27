@@ -31,6 +31,7 @@ in
 
     development.python.enable = true;
     development.uv.enable = true;
+    networking.sing-box.enable = true;
   };
 
   system.stateVersion = "26.11";
@@ -76,7 +77,6 @@ in
       enable = true;
       torrentingPort = 44678;
     };
-    sing-box.enable = true;
     smartdns.enable = true;
     tailscale.enable = true;
   };
